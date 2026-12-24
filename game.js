@@ -97,6 +97,7 @@ async function main(){
  if(document.activeElement instanceof HTMLElement)document.activeElement.blur()
  }
  function modalBox(title,body,opts={}){
+ releaseMouse()
  clearInputs();paused=true;modal=opts.id||'interact'
  if(!mute)audio.click()
  dlg.className=opts.cls||''
@@ -457,7 +458,7 @@ async function main(){
  '<div class="line">行走时视角起伏<button id="bob" class="sub">'+(data.bob?'已开启':'已关闭')+'</button></div>'+
  '<label class="line" for="sens">视角灵敏度<input id="sens" type="range" min="0.4" max="2" step="0.1" value="'+data.sens+'"></label>'+
  '<div class="line">校园时段<button class="sub" id="timeofday">'+(evening?'傍晚':'午后')+'</button></div>'+
- '<p class="muted">'+(low?'用左下角摇杆移动，滑动右侧转头。点击奔跑图标可切换速度。':'WASD 移动，鼠标拖动转头，方向键也能转动视角。按住 Shift 奔跑，E 互动，C 拍照，M 地图，J 手册。')+'<br>在地图的“校门”分类可找共享电动车。靠近后点骑车，左右转向，松开减速，随时可下车。进度保存在这台设备的浏览器中。<br>校园按导览图缩放。建筑外观、室内和活动路线为游戏创作，实训区设在2栋。</p>'+
+ '<p class="muted">'+(low?'用左下角摇杆移动，滑动右侧转头。点击奔跑图标可切换速度。':'单击画面锁定鼠标，移动鼠标转头，Esc 释放。也可拖动或用方向键转头。WASD 移动，Shift 奔跑，E 互动，C 拍照，M 地图，J 手册。')+'<br>在地图的“校门”分类可找共享电动车。靠近后点骑车，左右转向，松开减速，随时可下车。进度保存在这台设备的浏览器中。<br>校园按导览图缩放。建筑外观、室内和活动路线为游戏创作，实训区设在2栋。</p>'+
  '<div class="row">'+(document.fullscreenEnabled?'<button id="full" class="sub">'+icon('full')+(document.fullscreenElement?'退出全屏':'全屏')+'</button>':'')+'<button id="recenter" class="sub">回东大门</button></div><div class="row"><button class="primary" id="resume">继续漫游</button></div>',{id:'settings',sub:'大旺漫游 · 学生视角',ico:'settings'})
  $('#optsound').onclick=()=>{setVolume(mute);$('#optsound').textContent=mute?'已关闭':'已开启'}
  $('#bob').onclick=()=>{data.bob=!data.bob;save();$('#bob').textContent=data.bob?'已开启':'已关闭'}
@@ -495,6 +496,7 @@ async function main(){
  const shotBox=$('#shot'),shooter=$('#throw')
  // The same timing control works with a football or a shuttle.
  function startPractice(s){
+   releaseMouse()
    const kick=s.id==='football'
    clearInputs();seated=null
    shot={s,kick,practice:true,start:t,release:0,indicator:0,won:false,origin:[p.x,p.z,yaw,pitch]}
@@ -562,6 +564,7 @@ async function main(){
    }
  }
  function startShot(s){
+ releaseMouse()
  $('#shot strong').textContent='定点投篮'
  clearInputs();seated=null
  shot={s,start:t,release:0,indicator:0,won:false,origin:[p.x,p.z,yaw,pitch]}
@@ -617,6 +620,8 @@ async function main(){
  let k=e.code
  if(k==='Escape'){
  if(e.repeat)return
+ if(mouseLocked()){releaseMouse();return}
+ if(!paused&&!shot&&performance.now()-lastUnlock<180)return
  if(shot)leaveShot();else if(paused)close();else if(p.room)downstairsFromClass();else if(seated)stand();else settings()
  return
  }
@@ -631,8 +636,8 @@ async function main(){
  if(k==='KeyC')photo()
  })
  window.addEventListener('keyup',e=>keys.delete(e.code))
- window.addEventListener('blur',clearInputs)
- document.addEventListener('visibilitychange',()=>{clearInputs();last=performance.now()})
+ window.addEventListener('blur',()=>{releaseMouse();clearInputs()})
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseMouse();clearInputs();last=performance.now()})
  function updateJoystick(e){
  const r=stick.getBoundingClientRect()
  let x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2
@@ -646,9 +651,49 @@ async function main(){
  }
  stick.onpointermove=e=>{if(joystick===e.pointerId)updateJoystick(e)}
  stick.onlostpointercapture=stick.onpointerup=stick.onpointercancel=e=>{if(joystick===e.pointerId)clearJoy()}
+ const mouseLocked=()=>document.pointerLockElement===scene
+ let lastUnlock=-Infinity,wasLocked=false,requesting=false
+ function releaseMouse(){
+   if(mouseLocked())document.exitPointerLock()
+ }
+ function lockFailed(){
+   if(!requesting)return
+   requesting=false
+   if(!paused&&!shot&&!document.hidden)say('未能锁定鼠标，可拖动转头或稍后再点画面','mouse')
+ }
+ function lockMouse(){
+   if(requesting||mouseLocked())return
+   requesting=true
+   try{scene.requestPointerLock()?.catch(lockFailed)}catch{lockFailed()}
+ }
+ document.addEventListener('pointerlockerror',lockFailed)
+ document.addEventListener('pointerlockchange',()=>{
+   requesting=false
+   if(mouseLocked()){
+     look=null
+     if(paused||shot||document.hidden||!document.hasFocus()){releaseMouse();return}
+     wasLocked=true
+     dismissTip()
+     say('移动鼠标转头 · Esc 释放鼠标','mouse',1700)
+   }else if(wasLocked){
+     wasLocked=false;lastUnlock=performance.now();clearInputs()
+     if(!paused&&!shot&&!document.hidden&&document.hasFocus())say('单击画面重新锁定鼠标','mouse',1800)
+   }
+ })
+ document.addEventListener('mousemove',e=>{
+   if(!mouseLocked()||paused||shot||(!e.movementX&&!e.movementY))return
+   // Constant angular speed per mouse count, independent of window size.
+   const m=.0022*data.sens
+   yaw+=e.movementX*m
+   pitch=clamp(pitch-e.movementY*m,-1.26,1.36)
+   viewMoved=true;lookTime=performance.now()
+ })
+ scene.addEventListener('mousedown',e=>{
+   if(mouseLocked()&&e.button===0&&focused&&!riding&&!paused&&!shot)interact()
+ })
  scene.oncontextmenu=e=>e.preventDefault()
  scene.onpointerdown=e=>{
- if(shot||paused||look)return
+ if(shot||paused||look||mouseLocked())return
  scene.setPointerCapture(e.pointerId)
  look={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now(),dist:0}
  }
@@ -663,6 +708,9 @@ async function main(){
  scene.onpointerup=e=>{
  if(look?.id!==e.pointerId)return
  const tap=look.dist<6&&performance.now()-look.start<460;look=null
+ if(tap&&e.pointerType==='mouse'&&e.button===0&&scene.requestPointerLock&&!paused&&!shot){
+   lockMouse();return
+ }
  if(tap&&focused&&!riding)interact()
  }
  scene.onlostpointercapture=scene.onpointercancel=e=>{if(look?.id===e.pointerId)look=null}
