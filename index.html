@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b423f">
+<title>大旺漫游 · 广东工商职业技术大学</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23135550'/%3E%3Cpath d='M8 18L24 8L40 18ZM9 38H39M12 34H36M14 22V32M24 22V32M34 22V32' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="scene" aria-label="第一人称校园场景"></canvas>
+<div class="vignette"></div>
+<main id="hud">
+ <div id="campusTitle"><div class="crest" data-i="campus"></div><div><h1>大旺校区</h1><div class="univ">广东工商职业技术大学</div></div></div>
+ <div id="compass"><canvas width="680" height="106" id="heading"></canvas></div>
+ <nav>
+  <button class="glass" id="clock" aria-label="切换时段" title="切换白天和傍晚"><span data-i="sun"></span><b>15:40</b></button>
+  <button class="round glass" id="sound" aria-label="开启声音" title="开启声音" data-i="mute"></button>
+  <button class="round glass" id="settings" aria-label="游戏设置" title="游戏设置 (Esc)" data-i="settings"></button>
+ </nav>
+ <div id="markers"></div><div id="cross"></div>
+ <button id="map" aria-label="打开校园地图" title="校园地图 (M)"><div class="maprim"><canvas width="376" height="376" id="radar"></canvas><span class="mapkey"><span data-i="map"></span><kbd>M</kbd></span></div>
+ <div class="loc"><span data-i="pin"></span><span id="place">东门</span></div></button>
+ <div id="tools"><button class="tool glass" id="journal" title="校园手册 (J)" aria-label="校园手册"><span data-i="book"></span><b id="progress">0/9</b></button><button class="tool glass" id="photo" title="拍照 (C)" aria-label="拍照"><span data-i="cam"></span><kbd>C</kbd></button></div>
+ <div id="tips" class="glass"><div><span class="keyrow"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>移动</div><div><span data-i="mouse"></span>拖动视角</div><div><kbd>Shift</kbd>奔跑</div><div><kbd>E</kbd>互动</div></div>
+ <div id="stick"><span></span></div><button id="sprint" class="round glass" data-i="run" aria-label="切换奔跑"></button>
+ <div id="looktip">左侧移动　右侧滑动转头</div>
+ <button id="race" class="glass" aria-label="退出跑步挑战" hidden></button><button id="act" hidden></button><div id="guide" hidden></div>
+</main>
+<div id="flash"></div>
+<div id="shot" hidden><strong>定点投篮</strong><p>指针进入金色区域时出手</p><div class="power"><i></i><em></em></div><button class="primary" id="throw">投篮</button><button class="close" id="quitShot" data-i="x" aria-label="离开球场挑战"></button></div>
+<div id="overlay" hidden><section id="dialog" role="dialog" aria-modal="true" aria-label="校园互动"></section></div>
+<div id="toast" role="status" hidden></div>
+<div id="loading"><div class="loader"></div><b>大旺漫游</b><span>正在进入校园…</span></div>
+<script type="module" src="./game.js"></script>
+</body></html>
