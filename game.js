@@ -1,3 +1,8 @@
+import {libraryViews,insideLibrary,readingDesk} from './reading.js'
+import {views,upper,roomBlocked} from './lecture.js'
+import {outlook,downstairs} from './shangya.js'
+import {stations,drive} from './ebike.js'
+import {eastView} from './east.js'
 import {counters,doorViews,inHall} from './dining.js'
 import {stalls} from './living.js'
 import * as T from './three.js'
@@ -26,12 +31,19 @@ async function main(){
  const hud=$('#hud'),scene=$('#scene'),overlay=$('#overlay'),dlg=$('#dialog'),act=$('#act'),stick=$('#stick')
  const map=mapUI(),keys=new Set()
  const benches=beds.slice(1).map(([x,z,dir])=>({...sites[4],x,z,dir}))
- const signboard={id:'directions',ico:'map',label:'查看校园导览',x:-9.12,z:-4.81,r:3.1}
- let p={x:0,z:camera.aspect<.83?28.3:25.7}
- let yaw=0,pitch=camera.aspect<.8?.085:.156,t=0,last=performance.now(),phase=0,walkDist=0,viewMoved=false
+ const signboard={id:'directions',ico:'map',label:'查看校园导览',x:-15.54,z:-5.92,r:3.1}
+ let p={x:0,z:eastView(camera)[1]}
+ let yaw=0,pitch=eastView(camera)[3],t=0,last=performance.now(),phase=0,walkDist=0,viewMoved=false
  let evening=false,mute=true,running=false,paused=false,modal='',focused=null,manual=null
  let target=null,seated=null,shot=null,locked=0,toastTimer,joystick=null,look=null
+ const fleet=world.fleet,rideButtons=$('#rideControls'),brake=$('#brake'),bikeLink=$('#bikeLink')
+ let riding=false,velocity=0,braking=false,parked=null,tilt=0
  let controlX=0,controlY=0,lastRadar=-1,shownTip=true,lookTime=0
+ window.addEventListener('resize',()=>{
+   if(!viewMoved&&Math.abs(p.x)<.01&&p.z>24&&walkDist<.05){
+     const home=eastView(camera);p.z=home[1];pitch=home[3]
+   }
+ })
  let tally=()=>sites.filter(s=>data.done[s.id]).length
  const point=new T.Vector3()
  const markers=$('#markers')
@@ -71,11 +83,12 @@ async function main(){
  joystick=null;controlX=controlY=0;stick.firstElementChild.style.transform=''
  }
  function clearInputs(){
- keys.clear();clearJoy();look=null
+ keys.clear();clearJoy();look=null;velocity=0;braking=false;brake.classList.remove('held')
  }
  function teleport([x,z,a,b]){
- clearInputs();seated=null
  if(blocked(x,z))return false
+ clearInputs();seated=null;p.room=null
+ if(riding||parked){fleet.release();endRide();parked=null}
  p.x=x;p.z=z;yaw=a;pitch=b;viewMoved=true;lastRadar=-1
  return true
  }
@@ -153,17 +166,24 @@ async function main(){
  function atGate(s){
  actions('欢迎来大旺','从东门进去，正前方就是月亮湖。沿左侧湖岸走，能到教学实训楼和球场。沿右侧湖岸可以走到北门和圆梦园。',[
  [data.done.gate?'再盖一次印章':'盖下东门印章',()=>{close();credit(s,'东门 · 今日到校')}],
- ['参加环校跑',()=>startRace(false)],['打开校园地图',()=>openMap()]],{ico:'campus',sub:'广东工商职业技术大学'})
+ ['去东门骑电动车',()=>visitDock(stations[0])],['参加环校跑',()=>startRace(false)],['打开校园地图',()=>openMap()]],{ico:'campus',sub:'广东工商职业技术大学'})
  }
  const streetViews={gate:places.find(s=>s.id==='street').spawn,clinic:[-273.2,-143.61,-.158,.14]}
  const find=id=>places.find(s=>s.id===id)
+ const libraryDesk=readingDesk({data,save,actions,close,say,inside:()=>insideLibrary(p),sit(){
+   if(!seated?.study)seated={x:p.x,z:p.z,yaw,pitch,study:true}
+   clearInputs();p.x=16.07;p.z=-205.29;yaw=PI;pitch=-.342;viewMoved=true
+   manual=null;routeTarget=null;dismissTip();lastRadar=-1
+   say(libraryDesk.borrowed()?'打开校园手册，阅读借来的书':'打开书架，选一本书来读','book')
+ }})
  function extra(s){
+   if(s.id==='library')return libraryDesk.shelf()
    const info=(title,body,actionsList=[])=>actions(title,body,[...actionsList,['继续漫游',close]],{sub:s.name,ico:s.ico})
    const nav=(id,txt)=>[txt,()=>openMap(find(id))]
    const shootView=['拍照留念',()=>{close();photo()}]
    if(s.id==='stadium')return startRace(true)
    if(['football','bad','bad2'].includes(s.id))return startPractice(s)
-   if(s.id==='hall')return info('智汇大讲堂','今天的主题是机械设计与智能制造。下课后可以去实训区观察机械臂，也可以到圆梦园挑一个项目。',[nav('robot','去实训区操作机械臂'),nav('hub','去圆梦园选设计项目'),shootView])
+   if(s.id==='hall')return info('智汇大讲堂','今天的主题是机械设计与智能制造。下课后可以去实训区观察机械臂，也可以到圆梦园挑一个项目。',[['上楼去 5 栋教室',()=>upstairs('hall')],nav('robot','去实训区操作机械臂'),nav('hub','去圆梦园选设计项目'),shootView])
    if(s.id==='bus')return info('教职工校巴','大旺校区 → 星湖校区<br>校方公布的上车点是<b>行政服务中心一楼门口</b>。这里是游戏里的信息牌。实际班次请以学校通知为准。')
    if(s.id==='t3')return info('今天的实训','机械臂能先垂直提起工件，再回转到另一侧吗？去2栋的控制台，观察一次完整的搬运动作。',[nav('robot','查看实训区路线')])
    if(s.id==='t4')return info('课前预习','一对外啮合齿轮的转向相反。主动轮转得快还是慢，要看两轮的齿数。',[nav('class','去1栋上机械设计课')])
@@ -173,7 +193,8 @@ async function main(){
    }
    if(s.id==='intl')return info('校园英语卡','<b>Moon Lake is just inside the east gate.</b><br>从东门进来就能看见月亮湖。',[nav('lake','去月亮湖走走')])
    if(s.id==='clinic')return info('校医室','对面是小宝美食街。麻辣烫和沙县小吃在这一排。',[nav('spicy','去吃麻辣烫'),nav('shaxian','去沙县小吃')])
-   if(s.id==='west')return info('西南门',s.tip,[nav('guard','去保安室问路'),nav('parcel','去菜鸟驿站取件'),nav('street','去小宝美食街'),shootView])
+   if(s.id==='north')return info('北门',s.tip,[['去北门骑电动车',()=>visitDock(stations[2])],shootView])
+   if(s.id==='west')return info('西南门',s.tip,[['去西南门骑电动车',()=>visitDock(stations[1])],nav('guard','去保安室问路'),nav('parcel','去菜鸟驿站取件'),nav('street','去小宝美食街'),shootView])
    if(s.id==='guard')return info('同学，想去哪里？','进门往右走，蓝招牌那家是驿站。对面一排是小宝美食街。',[nav('parcel','去取快递'),nav('street','去美食街'),nav('meal','去尚雅园饭堂')])
    if(s.id==='street')return info('今天逛哪一面？',s.tip,[nav('barber','理发店'),nav('burger','汉堡店'),nav('rice','鸡米饭'),nav('spicy','麻辣烫'),nav('shaxian','沙县小吃'),nav('meal','去尚雅园饭堂')])
    if(s.id==='parcel'){
@@ -226,17 +247,69 @@ async function main(){
  },'¥ '+price+'.00']),{ico:s.ico,sub:'自动售货机 · 校园卡支付'})
  }
  const chat=['教学实训楼1栋一楼有道齿轮题，黑板上写了公式，一眼就能看懂。','8栋、9栋天井都能打羽毛球。从操场过去，先到9栋。','月亮湖边的长椅很舒服。坐下后点右上角的时间，可以看晚霞。','我刚从圆梦园回来，那里可以选机械设计的创意项目。','从8栋走到尚雅园，穿过一楼就能往实训楼4栋走。']
+ function visitDock(dock){
+   if(race||shot||riding)return
+   if(!teleport(dock.spawn))return
+   if(paused)close()
+   manual=null;routeTarget=null;dismissTip();syncHud()
+ }
+ const nearestDock=()=>stations.reduce((a,b)=>dist(a,p)<dist(b,p)?a:b)
+ bikeLink.onclick=()=>visitDock(nearestDock())
+ function mount(s){
+   const [x,z,a]=s.exit
+   if(blocked(x,z,.41))return
+   if(s.dock)fleet.borrow(s,p)
+   parked=null;clearInputs();dismissTip();riding=true;viewMoved=true
+   p.x=x;p.z=z;yaw=a;pitch=camera.aspect<.8?-.135:-.196
+   if(manual?.dock)manual=null
+   lastRadar=-1;routeTarget=null;rideButtons.hidden=false
+   $('#sprint').hidden=true;act.hidden=true;bikeLink.hidden=true
+   say(low?'摇杆前推加速，左右转向，松开减速':'W 加速　A / D 转向　S 倒车　空格刹车','bike',3200)
+   poseBike()
+ }
+ function poseBike(){
+   fleet.pose(p.x+.245*Math.sin(yaw),p.z-.245*Math.cos(yaw),yaw,Math.round(Math.abs(velocity)*3.6),tilt)
+ }
+ function endRide(){
+   clearInputs();riding=false;tilt=0;rideButtons.hidden=true;$('#sprint').hidden=false;lastRadar=-1
+ }
+ function park(){
+   if(!riding||paused)return
+   endRide()
+   const x=p.x,z=p.z
+   const candidates=[yaw+PI/2,yaw-PI/2,yaw+PI,yaw]
+   let a=candidates.find(q=>[.5,1,1.55].every(d=>!blocked(x+Math.sin(q)*d,z-Math.cos(q)*d,.4)))
+   if(a==null){fleet.release();say('这里空间太窄，车辆已归还。','bike');pitch=0;return}
+   poseBike()
+   parked={id:'resumeBike',ico:'bike',label:'继续骑行',x,z,r:3.3,exit:[x,z,yaw]}
+   p.x+=1.55*Math.sin(a);p.z-=1.55*Math.cos(a)
+   pitch=-.03;focused=null
+   say('已停车，靠近黄车可继续骑行。','bike')
+ }
+ $('#parkBike').onclick=park
+ brake.onpointerdown=e=>{brake.setPointerCapture(e.pointerId);braking=true;brake.classList.add('held')}
+ brake.onlostpointercapture=brake.onpointerup=brake.onpointercancel=()=>{braking=false;brake.classList.remove('held')}
  function interact(){
  if(race)return
  if(paused||shot||locked>t&&focused?.id==="robot")return
+ if(riding){park();return}
+ if(p.room)return downstairsFromClass()
+ if(seated?.study){return actions('窗边自习座','书桌旁可以看见停车道。',[[libraryDesk.borrowed()?'读《'+libraryDesk.borrowed()+'》':'挑一本书',libraryDesk.borrowed()?libraryDesk.read:libraryDesk.shelf],['起身',()=>{close();stand()}]],{ico:'book',sub:'图书馆'})}
  if(seated){stand();return}
  let s=focused
  if(!s){if(target)openMap(target);return}
+ if(s.dock||s===parked)return mount(s)
  if(s.id==='npc'){
  actions('路过的同学',chat[s.i%chat.length],[['谢谢，回头见',close]],{sub:'课间闲聊',ico:'talk'});return
  }
  if(s.id==='directions'){openMap();return}
  if(manual===s&&s.id!=='court'){manual=null;lastRadar=-1}
+ if(s.id==='dorm7'){
+   actions('学生公寓 8 栋','从二楼阳台往对面看，左边是 4 栋，右边是 5 栋。尚雅园饭堂就在两栋的一楼。',[
+     ['上阳台看尚雅园',balcony],['回宿舍休息',()=>{focused=sites[8];close();interact()}],['去天井打羽毛球',()=>openMap(find('bad'))]
+   ],{ico:'bed',sub:'生活区'})
+   return
+ }
  if(s.id.startsWith('dorm')){s=sites[8];manual=null}
  if(!sites.includes(s)&&s.id!=='bench'){manual=null;return extra(s)}
  if(s.id==='gate')atGate(s)
@@ -255,7 +328,7 @@ async function main(){
  const list=['桌面分拣机械臂','智能送餐小车','自动浇花装置']
  actions('你的创意项目','如果要为校园设计一件机械作品，你最想做哪一个？选中的项目会记进校园手册。',list.map(str=>[str,()=>{
  data.choice.hub=str;close();credit(s,'已选项目 · '+str)
- }]),{ico:'bulb',sub:'圆梦园孵化城 · 创意工坊'})
+ }]).concat([['上楼去 6 栋教室',()=>upstairs('hub')]]),{ico:'bulb',sub:'圆梦园孵化城 · 创意工坊'})
  }
  if(s.id==='home'){
  actions('回到宿舍','今天收集了 '+tally()+' 枚印章。休息后会回到午后，校园卡恢复至 50 元，已收集的印章继续保留。',[
@@ -263,6 +336,26 @@ async function main(){
  ['继续逛逛',close]],{ico:'bed',sub:'学生公寓'})
  }
  if(s.id==='court')startShot(s)
+ }
+ function upstairs(id){
+   const room=upper[id]
+   if(!teleport(room.exit))return
+   if(paused)close()
+   p.room=room;p.x=room.x;p.z=room.z+5.83;yaw=0;pitch=-.065
+   manual=null;target=null;routeTarget=null;focused=null;dismissTip()
+   $('#toast').hidden=true;lastRadar=-1;syncHud()
+ }
+ function downstairsFromClass(){
+   if(!p.room)return
+   teleport(p.room.exit);manual=null;routeTarget=null;lastRadar=-1;syncHud()
+ }
+ function balcony(){
+   if(!teleport(outlook))return
+   if(paused)close()
+   manual=null;routeTarget=null;dismissTip()
+   const [x,z,yaw,pitch]=downstairs
+   seated={x,z,yaw,pitch,balcony:true};focused=null
+   $('#toast').hidden=true
  }
  function stand(){
  let s=seated;seated=null;teleport([s.x,s.z,s.yaw,s.pitch])
@@ -274,7 +367,7 @@ async function main(){
  let pick=selected||manual||target||sites.find(s=>!data.done[s.id])||sites[0]
  if(!places.includes(pick))pick=sites[0]
  modalBox('校园地图','<div class="columns"><div class="cartography"><canvas id="atlas" aria-label="大旺校区游戏地图，西南门在左上方，北门在右侧"></canvas><button id="zoomArea" class="sub" hidden>全校地图</button></div><section class="mapright"><div class="tabs"></div><div class="list maplist"></div><div class="selectedInfo"><b id="mapName"></b><p id="mapInfo"></p><div class="entrychoices" hidden><button id="lakeDoor">湖侧入口</button><button id="dormDoor">宿舍侧入口</button><button id="toThird">3 栋方向出口</button><button id="toLot">停车场出口</button></div></div><div class="row"><button class="sub" id="navTo"></button><button class="primary" id="travel">快速前往</button></div></section></div>',{id:'map',cls:'big',sub:'大旺校区　/　西向上 · 游戏示意图',ico:'map'})
- const groups=[['集章',sites],['教学', ['class','robot','t3','t4','hub','hall','park','intl'].map(find)],['生活',['meal','street','lot','west','guard','parcel',...stalls.map(a=>a[0]),'clinic','store','drink','dorm7','home','bus','dorm0','dorm1','dorm2','dorm3','dorm4'].map(find)],['饭堂',['meal',...counters.map(a=>a.id)].map(find)],['游玩',['football','bad','bad2','stadium','court','lake','pier','bench','tennis','volley'].map(find)],['校门',['gate','west','north','south'].map(find)]]
+ const groups=[['集章',sites],['教学', ['class','robot','t3','t4','hub','hall','library','park','intl'].map(find)],['生活',['meal','street','lot','west','guard','parcel',...stalls.map(a=>a[0]),'clinic','store','drink','dorm7','home','bus','dorm0','dorm1','dorm2','dorm3','dorm4'].map(find)],['饭堂',['meal',...counters.map(a=>a.id)].map(find)],['游玩',['football','bad','bad2','stadium','court','lake','pier','bench','tennis','volley'].map(find)],['校门',['gate','bikeEast','west','bikeWest','north','bikeNorth','south'].map(find)]]
  let resolve,tab=-1,full=false
  const axes={class:-32,robot:-64,t3:-105,t4:-137}
  const tabs=$('.tabs'),list=$('.maplist')
@@ -297,19 +390,21 @@ async function main(){
      let d=el.getBoundingClientRect(),e=list.getBoundingClientRect()
      if(d.bottom>e.bottom||d.top<e.top)list.scrollTop+=d.top-e.top-12
    }
-   const path=route(p,pick)
+   const path=route(p.room?{x:p.room.exit[0],z:p.room.exit[1]}:p,pick)
    const distance=path.reduce((n,a,i)=>n+dist(a,i?path[i-1]:p),0)
-   $('#mapName').textContent=pick.name+(path.length?'　·　步行约 '+Math.round(distance)+' m':'')
+   $('#mapName').textContent=pick.name+(path.length?(riding?'　·　路线约 ':'　·　步行约 ')+Math.round(distance)+' m':'')
    $('#mapInfo').textContent=s.tip
-   const meal=s.id==='meal',street=s.id==='street'
-   const dining=meal||!!s.counter
-   $('.entrychoices').hidden=!(s.id in axes||meal||street)
+   const meal=s.id==='meal',street=s.id==='street',eight=s.id==='dorm7'
+   const dining=meal||!!s.counter,academic=upper[s.id],lib=s.id==='library'
+   $('.entrychoices').hidden=!(s.id in axes||meal||street||eight||academic||lib)
    $('.entrychoices').classList.toggle('four',meal)
    $('#toThird').hidden=$('#toLot').hidden=!meal
-   $('#lakeDoor').textContent=meal?'8 栋方向入口':street?'西南门一面':'湖侧入口'
-   $('#dormDoor').textContent=meal?'实训楼方向入口':street?'校医室一面':'宿舍侧入口'
+   $('#lakeDoor').textContent=lib?'图书馆门口':academic?(s.id==='hall'?'停车道正门':'转角看两栋楼'):eight?'二楼看尚雅园':meal?'8 栋方向入口':street?'西南门一面':'湖侧入口'
+   $('#dormDoor').textContent=lib?'馆内阅览区':academic?'上楼去 '+academic.num+' 栋教室':eight?'一楼连廊':meal?'实训楼方向入口':street?'校医室一面':'宿舍侧入口'
    const toDoor=k=>{
-     const dest=meal?({1:doorViews.dorm8,'-1':doorViews.training,2:doorViews.dorm3,3:doorViews.parking})[k]:street?(k>0?streetViews.gate:streetViews.clinic):[-113+k*29,axes[s.id],-k*PI/2,.18]
+     if(academic&&k===-1)return upstairs(s.id)
+     if(eight&&k===1)return balcony()
+     const dest=lib?(k===1?libraryViews.library:libraryViews.reading):academic?(s.id==='hall'?views.hall:views.corner):eight?pick.spawn:meal?({1:doorViews.dorm8,'-1':doorViews.training,2:doorViews.dorm3,3:doorViews.parking})[k]:street?(k>0?streetViews.gate:streetViews.clinic):[-113+k*29,axes[s.id],-k*PI/2,.18]
      if(!teleport(dest))return
      manual=null;routeTarget=null;close();dismissTip();$('#toast').hidden=true;lastRadar=-1;syncHud()
    }
@@ -317,7 +412,7 @@ async function main(){
    $('#toLot').onclick=()=>toDoor(3)
    $('#lakeDoor').onclick=()=>toDoor(1)
    $('#dormDoor').onclick=()=>toDoor(-1)
-   $('#navTo').textContent=manual===pick?'取消导航':'步行导航'
+   $('#navTo').textContent=manual===pick?'取消导航':riding?'骑行导航':'步行导航'
    const detail=['street','guard','parcel','clinic','store','drink','west',...stalls.map(a=>a[0])].includes(s.id)
    if(!detail&&!dining)full=false
    const zoom=$('#zoomArea')
@@ -333,7 +428,7 @@ async function main(){
  })
  set(pick)
  $('#atlas').onclick=e=>set(resolve(e.offsetX,e.offsetY))
- $('#navTo').onclick=()=>{manual=manual===pick?null:pick;routeTarget=null;close();lastRadar=-1;say(manual?'沿地面箭头前往'+manual.name:'已取消导航','pin')}
+ $('#navTo').onclick=()=>{if(p.room)downstairsFromClass();manual=manual===pick?null:pick;routeTarget=null;close();lastRadar=-1;say(manual?'沿地面箭头前往'+manual.name:'已取消导航','pin')}
  $('#travel').onclick=()=>{
  if(!teleport(pick.spawn)){say('落点被挡住了，请从附近步行前往','pin');return}
  manual=pick;routeTarget=null;close();dismissTip();$('#toast').hidden=true;syncHud()
@@ -347,6 +442,11 @@ async function main(){
  return '<button class="tilebtn" data-visit="'+i+'">'+icon(s.ico)+'<span>'+s.name+'</span><small>'+(done?(data.choice[s.id]||'已盖章'):s.label)+'</small>'+(done?'<span style="flex:0" class="stamped">'+icon('check')+'</span>':'')+'</button>'
  }).join('')
  modalBox('校园手册','<div class="line"><small>校园卡　¥ '+data.money+'.00</small><small>投篮命中　'+data.best+' 次</small></div><div class="list">'+list+'</div><div class="row"><button class="primary" id="openAtlas">查看地图</button>'+(tally()==sites.length?'<button class="sub" id="souvenir">漫游纪念照</button>':'')+'</div>',{sub:'校园印章　'+tally()+' / '+sites.length,id:'journal',ico:'book'})
+ if(libraryDesk.borrowed()){
+  const el=document.createElement('button');el.className='tilebtn'
+  el.innerHTML=icon('book')+'<span>《'+libraryDesk.borrowed()+'》</span><small>借阅中 · 打开</small>'
+  el.onclick=libraryDesk.read;dlg.querySelector('.list').prepend(el)
+ }
  $$('[data-visit]').forEach(b=>b.onclick=()=>openMap(sites[b.dataset.visit]))
  $('#openAtlas').onclick=()=>openMap()
  if($('#souvenir'))$('#souvenir').onclick=()=>{close();photo(true)}
@@ -357,7 +457,7 @@ async function main(){
  '<div class="line">行走时视角起伏<button id="bob" class="sub">'+(data.bob?'已开启':'已关闭')+'</button></div>'+
  '<label class="line" for="sens">视角灵敏度<input id="sens" type="range" min="0.4" max="2" step="0.1" value="'+data.sens+'"></label>'+
  '<div class="line">校园时段<button class="sub" id="timeofday">'+(evening?'傍晚':'午后')+'</button></div>'+
- '<p class="muted">'+(low?'用左下角摇杆移动，滑动右侧转头。点击奔跑图标可切换速度。':'WASD 移动，鼠标拖动转头，方向键也能转动视角。按住 Shift 奔跑，E 互动，C 拍照，M 地图，J 手册。')+'<br>点地图标签可导航或快速前往。进度保存在这台设备的浏览器中。<br>校园按导览图缩放。建筑外观、室内和活动路线为游戏创作，实训区设在2栋。</p>'+
+ '<p class="muted">'+(low?'用左下角摇杆移动，滑动右侧转头。点击奔跑图标可切换速度。':'WASD 移动，鼠标拖动转头，方向键也能转动视角。按住 Shift 奔跑，E 互动，C 拍照，M 地图，J 手册。')+'<br>在地图的“校门”分类可找共享电动车。靠近后点骑车，左右转向，松开减速，随时可下车。进度保存在这台设备的浏览器中。<br>校园按导览图缩放。建筑外观、室内和活动路线为游戏创作，实训区设在2栋。</p>'+
  '<div class="row">'+(document.fullscreenEnabled?'<button id="full" class="sub">'+icon('full')+(document.fullscreenElement?'退出全屏':'全屏')+'</button>':'')+'<button id="recenter" class="sub">回东大门</button></div><div class="row"><button class="primary" id="resume">继续漫游</button></div>',{id:'settings',sub:'大旺漫游 · 学生视角',ico:'settings'})
  $('#optsound').onclick=()=>{setVolume(mute);$('#optsound').textContent=mute?'已关闭':'已开启'}
  $('#bob').onclick=()=>{data.bob=!data.bob;save();$('#bob').textContent=data.bob?'已开启':'已关闭'}
@@ -365,7 +465,7 @@ async function main(){
  $('#timeofday').onclick=()=>{timeOfDay(!evening,false);$('#timeofday').textContent=evening?'傍晚':'午后';draw(t)}
  if($('#full'))$('#full').onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();close()}catch{say('当前窗口不支持全屏','full')}}
- $('#recenter').onclick=()=>{stopRace();manual=null;teleport([0,camera.aspect<.83?28.3:25.7,0,.156]);viewMoved=false;close()}
+ $('#recenter').onclick=()=>{stopRace();manual=null;teleport(eastView(camera));viewMoved=false;close()}
  $('#resume').onclick=close
  }
  $('#settings').onclick=settings
@@ -517,7 +617,7 @@ async function main(){
  let k=e.code
  if(k==='Escape'){
  if(e.repeat)return
- if(shot)leaveShot();else if(paused)close();else if(seated)stand();else settings()
+ if(shot)leaveShot();else if(paused)close();else if(p.room)downstairsFromClass();else if(seated)stand();else settings()
  return
  }
  if(shot){if(k==='Space'||k==='KeyE'){e.preventDefault();if(!e.repeat)shoot()}return}
@@ -563,7 +663,7 @@ async function main(){
  scene.onpointerup=e=>{
  if(look?.id!==e.pointerId)return
  const tap=look.dist<6&&performance.now()-look.start<460;look=null
- if(tap&&focused)interact()
+ if(tap&&focused&&!riding)interact()
  }
  scene.onlostpointercapture=scene.onpointercancel=e=>{if(look?.id===e.pointerId)look=null}
  function walk(dt){
@@ -571,6 +671,17 @@ async function main(){
  const ar=held('ArrowRight')-held('ArrowLeft'),ap=held('ArrowUp')-held('ArrowDown')
  if(ar||ap){viewMoved=true;yaw+=ar*dt*1.76*data.sens;pitch=clamp(pitch+ap*dt*1.16*data.sens,-1.26,1.36)}
  const forward=held('KeyW')-held('KeyS')+controlY,side=held('KeyD')-held('KeyA')+controlX
+ if(riding){
+   pitch=clamp(pitch,-.72,.86)
+   const stop=braking||keys.has('Space')
+   const result=drive(p,yaw,velocity,dt,Math.abs(forward)>.06?clamp(forward,-1,1):0,Math.abs(side)>.105?clamp(side,-1,1):0,stop,blocked)
+   velocity=result.v;yaw=result.yaw;walkDist+=result.traveled
+   tilt+=(-result.turn*velocity*.0038-tilt)*Math.min(1,dt*8)
+   poseBike()
+   if(!mute)audio.frame(t,false,false)
+   brake.classList.toggle('held',stop)
+   return ar||ap||Math.abs(side)>.1||Math.abs(velocity)>.04
+ }
  const mag=Math.hypot(forward,side)
  const moving=mag>.055
  const fast=keys.has('ShiftLeft')||keys.has('ShiftRight')||running
@@ -581,8 +692,8 @@ async function main(){
  const dz=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*step/count
  const beforeX=p.x,beforeZ=p.z
  for(let i=0;i<count;i++){
- if(!blocked(p.x+dx,p.z))p.x+=dx
- if(!blocked(p.x,p.z+dz))p.z+=dz}
+ if(p.room?!roomBlocked(p.room,p.x+dx,p.z):!blocked(p.x+dx,p.z)&&(!parked||Math.hypot(p.x+dx-parked.x,p.z-parked.z)>.55))p.x+=dx
+ if(p.room?!roomBlocked(p.room,p.x,p.z+dz):!blocked(p.x,p.z+dz)&&(!parked||Math.hypot(p.x-parked.x,p.z+dz-parked.z)>.55))p.z+=dz}
  const delta=Math.hypot(p.x-beforeX,p.z-beforeZ);walkDist+=delta;phase+=delta*(fast?3.11:4.27)
  if(walkDist>3.9||low)dismissTip()
  if(!viewMoved&&p.z<16)pitch+=(.021-pitch)*Math.min(1,dt*2.1)
@@ -609,10 +720,28 @@ async function main(){
   guidePoint=trail[0]||manual
  }
  function syncHud(){
+ if(p.room){
+   const room=p.room
+   focused={id:'down'+room.num,label:'回到一楼'}
+   if(act.dataset.focus!==focused.id){
+     act.innerHTML='<kbd>E</kbd>'+icon('pin')+focused.label
+     act.dataset.focus=focused.id;$('#place').textContent=room.name
+   }
+   act.hidden=false;bikeLink.hidden=true;pin.hidden=true;$('#guide').hidden=true
+   if(t-lastRadar>.085||lastRadar<0){
+     world.guide(p,null);map.draw(p,yaw,data.done,null,[]);lastRadar=t;clock()
+   }
+   return
+ }
  const distSort=(a,b)=>dist(a,p)-dist(b,p)
- const near=[...places,...benches,signboard].filter(s=>((!s.counter||inHall(p))&&dist(s,p)<s.r)||(s.id==='gate'&&Math.abs(p.x)<4.7&&Math.abs(p.z-2.1)<4.9)).sort(distSort)
- focused=race?null:near.includes(manual)?manual:near[0]||null
- if(!race&&!focused&&!seated){
+ const near=[...places,...benches,signboard].filter(s=>s.id==='library'?insideLibrary(p):((!s.counter||inHall(p))&&dist(s,p)<s.r&&(s.id!=='hall'||p.z< -189.8)&&(s.id!=='hub'||p.x> -20.8))||(s.id==='gate'&&Math.abs(p.x)<4.7&&Math.abs(p.z-2.1)<4.9)).sort(distSort)
+ focused=race||riding?null:near.includes(manual)?manual:near[0]||null
+ if(!riding&&!race&&!seated&&parked&&dist(parked,p)<parked.r){
+   const aligned=((parked.x-p.x)*Math.sin(yaw)-(parked.z-p.z)*Math.cos(yaw))>.6*dist(parked,p)
+   if(!focused||focused.dock||aligned)focused=parked
+ }
+ bikeLink.hidden=!!(race||riding||seated||shot||focused?.dock||focused?.id==='resumeBike'||dist(p,nearestDock())>45)
+ if(!riding&&!race&&!focused&&!seated){
  const i=actors.findIndex(a=>{
  const pos=a.g.position,d=dist(pos,p)
  return d<2.59&&((pos.x-p.x)*Math.sin(yaw)-(pos.z-p.z)*Math.cos(yaw))>d*.63
@@ -624,7 +753,8 @@ async function main(){
  if(act.dataset.focus!==focused.id){act.innerHTML=field;act.dataset.focus=focused.id}
  act.hidden=false
  }else if(seated){
- if(act.dataset.focus!=='stand'){act.innerHTML='<kbd>E</kbd>起身';act.dataset.focus='stand'}act.hidden=false
+ const action=seated.study?'阅读或起身':seated.balcony?'回到楼下':'起身'
+ if(act.dataset.focus!==action){act.innerHTML='<kbd>E</kbd>'+action;act.dataset.focus=action}act.hidden=false
  }else act.hidden=true
  if(!act.hidden&&low)dismissTip()
  if(!shownTip||!act.hidden)$('#tips').style.opacity=0
@@ -632,11 +762,14 @@ async function main(){
  const area=territory(p)
  if($('#place').textContent!==area)$('#place').textContent=area
  const neighbors=places.filter(s=>{
+ if(riding)return false
+ if(s.dock)return dist(p,s)<18&&Math.cos(Math.atan2(s.x-p.x,p.z-s.z)-yaw)>.46
  const d=dist(s,p),a=Math.atan2(s.x-p.x,p.z-s.z)
- if(Math.cos(a-yaw)<.45||d>(s.id==='gate'?30:18))return false
+ if(Math.cos(a-yaw)<.45||d>(s.id==='gate'?46:18))return false
  if(p.z>1&&Math.abs(p.x)<18&&s.id!=='gate')return false
  if(s.counter&&(!inHall(p)||d>6))return false
- if(s.id==='hall'&&p.z< -222)return false
+ if(s.id==='library'&&(!insideLibrary(p)&&p.z< -202))return false
+ if(s.id==='hall'&&(p.z< -222||p.z> -189.8))return false
  if((s.id==='street'||stalls.some(row=>row[0]===s.id))&&d>7.3)return false
  if(s.id!=='gate'&&d>6&&!clearLine(p,{x:s.spawn[0],z:s.spawn[1]}))return false
  return true
@@ -677,8 +810,10 @@ async function main(){
  if(!shot)moving=!!walk(Math.min(elapsed,.5))||moving
  else flight()
  quality(moving,elapsed)
- const bob=data.bob&&!shot&&!seated?Math.sin(phase)*.028:0
- camera.position.set(p.x,(seated?1.16:1.67)+bob,p.z)
+ const bob=data.bob&&!shot&&!seated&&!riding?Math.sin(phase)*.028:0
+ const zoom=seated?.balcony?Math.min(1.95,Math.max(1,camera.aspect*Math.tan(camera.fov*PI/360)/.532)):1
+ if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix()}
+ camera.position.set(p.x,(p.room?.y||0)+(riding?1.486:seated?.balcony?5.33:seated?.study?1.296:seated?1.16:1.67)+bob,p.z)
  camera.rotation.set(pitch,-yaw,0,'YXZ')
  camera.updateMatrixWorld()
  if(race)tickRace()
@@ -696,7 +831,9 @@ async function main(){
  // Optional starting views for shared links. Reset navigation when changing views.
  function startView(){
    if(shot||race||paused)return
-   const dest={west:find('west').spawn,meal:doorViews.dorm8,from8:[-215.53,-151.51,.86,.116],from3:[-199,-162.32,-.898,.11],mixue:find('mixue').spawn,burger90:find('burger90').spawn,parking:doorViews.parking,third:doorViews.dorm3,street:streetViews.gate,clinic:streetViews.clinic,dining:find('meal').spawn}[location.hash.slice(1)]
+   if(location.hash==='#shangya')return balcony()
+   if(location.hash==='#class5'||location.hash==='#class6')return upstairs(location.hash==='#class5'?'hall':'hub')
+   const dest={...views,...libraryViews,below8:downstairs,bikeEast:stations[0].spawn,bikeWest:stations[1].spawn,bikeNorth:stations[2].spawn,east:eastView(camera),insideEast:[0,-15,PI,.44],west:find('west').spawn,meal:doorViews.dorm8,from8:[-215.53,-151.51,.86,.116],from3:[-199,-162.32,-.898,.11],mixue:find('mixue').spawn,burger90:find('burger90').spawn,parking:doorViews.parking,third:doorViews.dorm3,street:streetViews.gate,clinic:streetViews.clinic,dining:find('meal').spawn}[location.hash.slice(1)]
    if(Array.isArray(dest)&&teleport(dest)){manual=null;routeTarget=null;dismissTip()}
  }
  startView();addEventListener('hashchange',startView)

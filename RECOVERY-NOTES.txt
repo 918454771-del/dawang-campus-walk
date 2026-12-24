@@ -1,0 +1,9 @@
+大旺漫游恢复版项目文件
+
+本目录使用用户上传的 RAR 中恢复的 5 个模块：reading.js、lecture.js、shangya.js、ebike.js、east.js；
+并使用网页快照随附的较新 game.js（约 49.5 KB）和 style.css，以及已有项目文件。
+
+入口：index.html
+请将本目录全部文件上传到 GitHub 仓库根目录，保留 three.LICENSE.txt。
+
+注意：本恢复包根据用户提供的最终版网页快照与模块文件整理；部署前建议在本地静态服务器运行验证。

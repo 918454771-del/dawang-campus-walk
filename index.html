@@ -1,7 +1,6 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1b423f">
 <title>大旺漫游 · 广东工商职业技术大学</title>
@@ -9,29 +8,32 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<canvas id="scene" aria-label="第一人称校园场景"></canvas>
+<canvas id="scene" aria-label="第一人称校园场景" data-engine="three.js r170" width="1912" height="956"></canvas>
 <div class="vignette"></div>
 <main id="hud">
- <div id="campusTitle"><div class="crest" data-i="campus"></div><div><h1>大旺校区</h1><div class="univ">广东工商职业技术大学</div></div></div>
+ <div id="campusTitle"><div class="crest" data-i="campus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9 12 3l10 6H2ZM3 18h18M2 21h20M5 12v4m5-4v4m4-4v4m5-4v4"></path></svg></div><div><h1>大旺校区</h1><div class="univ">广东工商职业技术大学</div></div></div>
  <div id="compass"><canvas width="680" height="106" id="heading"></canvas></div>
  <nav>
-  <button class="glass" id="clock" aria-label="切换时段" title="切换白天和傍晚"><span data-i="sun"></span><b>15:40</b></button>
-  <button class="round glass" id="sound" aria-label="开启声音" title="开启声音" data-i="mute"></button>
-  <button class="round glass" id="settings" aria-label="游戏设置" title="游戏设置 (Esc)" data-i="settings"></button>
+  <button class="glass" id="clock" aria-label="切换时段" title="切换白天和傍晚"><span data-i="sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5 20 20M20 4l-1.5 1.5M5.5 18.5 4 20"></path></svg></span><b>15:42</b></button>
+  <button class="round glass" id="sound" aria-label="开启声音" title="开启声音" data-i="mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m-6 0 6-6"></path></svg></button>
+  <button class="round glass" id="settings" aria-label="游戏设置" title="游戏设置 (Esc)" data-i="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.7 3 .6-1h3.4l1.1 2.7 2.1.9 2.7-1 2 3.1-1.8 2.4v3.8l1.8 2.4-2 3.1-2.7-1-2.1.9-1.1 2.7h-3.4l-1.1-2.7-2.1-.9-2.7 1-2-3.1 1.8-2.4v-3.8L2.4 7.7l2-3.1 2.7 1 2.1-.9Z"></path><circle cx="12" cy="12" r="3.5"></circle></svg></button>
  </nav>
- <div id="markers"></div><div id="cross"></div>
- <button id="map" aria-label="打开校园地图" title="校园地图 (M)"><div class="maprim"><canvas width="376" height="376" id="radar"></canvas><span class="mapkey"><span data-i="map"></span><kbd>M</kbd></span></div>
- <div class="loc"><span data-i="pin"></span><span id="place">东门</span></div></button>
- <div id="tools"><button class="tool glass" id="journal" title="校园手册 (J)" aria-label="校园手册"><span data-i="book"></span><b id="progress">0/9</b></button><button class="tool glass" id="photo" title="拍照 (C)" aria-label="拍照"><span data-i="cam"></span><kbd>C</kbd></button></div>
- <div id="tips" class="glass"><div><span class="keyrow"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>移动</div><div><span data-i="mouse"></span>拖动视角</div><div><kbd>Shift</kbd>奔跑</div><div><kbd>E</kbd>互动</div></div>
- <div id="stick"><span></span></div><button id="sprint" class="round glass" data-i="run" aria-label="切换奔跑"></button>
+ <div id="markers"><div class="marker" data-id="gate" style="left: 1047.48px; top: 727.743px;"><span>东门打卡<small>31 m</small></span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="2.7"></circle></svg></i></div></div><div id="cross"></div>
+ <button id="map" aria-label="打开校园地图" title="校园地图 (M)"><div class="maprim"><canvas width="376" height="376" id="radar"></canvas><span class="mapkey"><span data-i="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5 9 3l6 2.5L22 3v15.5L15 21l-6-2.5L2 21ZM9 3v15.5M15 5.5V21"></path></svg></span><kbd>M</kbd></span></div>
+ <div class="loc"><span data-i="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="2.7"></circle></svg></span><span id="place">东门</span></div></button>
+ <div id="tools"><button class="tool glass" id="journal" title="校园手册 (J)" aria-label="校园手册"><span data-i="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="16" height="18" rx="2"></rect><path d="M9 3v18M3 7h3m-3 5h3m-3 5h3m7-9h4m-4 4h3"></path></svg></span><b id="progress">0/9</b></button><button class="tool glass" id="photo" title="拍照 (C)" aria-label="拍照"><span data-i="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.7 6.8H7l2-3h6l2 3h3.3A1.7 1.7 0 0 1 22 8.5v10a1.7 1.7 0 0 1-1.7 1.7H3.7A1.7 1.7 0 0 1 2 18.5v-10a1.7 1.7 0 0 1 1.7-1.7Z"></path><circle cx="12" cy="13" r="4.1"></circle></svg></span><kbd>C</kbd></button></div>
+ <div id="tips" class="glass" style="opacity: 1;"><div><span class="keyrow"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>移动</div><div><span data-i="mouse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.1" y="2" width="13.8" height="20" rx="6.8"></rect><path d="M12 6v4"></path></svg></span>拖动视角</div><div><kbd>Shift</kbd>奔跑</div><div><kbd>E</kbd>互动</div></div>
+ <button id="bikeLink" title="寻找附近的电动车"><span data-i="bike"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="16" r="3.6"></circle><circle cx="19" cy="16" r="3.6"></circle><path d="M5 16l3-6 3 6h3l3-7 2 7M15 6h1.2L17 9M6 10h4M11 2 8 6h4l-2 3"></path></svg></span>找车</button>
+ <div id="rideControls" hidden=""><button id="brake" class="glass"><kbd>空格</kbd>刹车</button><button id="parkBike"><kbd>E</kbd>下车</button></div>
+ <div id="stick"><span></span></div><button id="sprint" class="round glass" data-i="run" aria-label="切换奔跑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15.5" cy="4.2" r="2"></circle><path d="m3 13 4.8-4 4-1.3 4.5 4.6H21M12 8l-2 6 5 2.9 1.2 5M10 14l-2.3 4L3 20"></path></svg></button>
  <div id="looktip">左侧移动　右侧滑动转头</div>
- <button id="race" class="glass" aria-label="退出跑步挑战" hidden></button><button id="act" hidden></button><div id="guide" hidden></div>
+ <button id="race" class="glass" aria-label="退出跑步挑战" hidden=""></button><button id="act" hidden=""></button><div id="guide" hidden=""></div>
 </main>
 <div id="flash"></div>
-<div id="shot" hidden><strong>定点投篮</strong><p>指针进入金色区域时出手</p><div class="power"><i></i><em></em></div><button class="primary" id="throw">投篮</button><button class="close" id="quitShot" data-i="x" aria-label="离开球场挑战"></button></div>
-<div id="overlay" hidden><section id="dialog" role="dialog" aria-modal="true" aria-label="校园互动"></section></div>
-<div id="toast" role="status" hidden></div>
-<div id="loading"><div class="loader"></div><b>大旺漫游</b><span>正在进入校园…</span></div>
+<div id="shot" hidden=""><strong>定点投篮</strong><p>指针进入金色区域时出手</p><div class="power"><i></i><em></em></div><button class="primary" id="throw">投篮</button><button class="close" id="quitShot" data-i="x" aria-label="离开球场挑战"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div>
+<div id="overlay" hidden=""><section id="dialog" role="dialog" aria-modal="true" aria-label="校园互动"></section></div>
+<div id="toast" role="status" hidden=""></div>
+<div id="loading" hidden=""><div class="loader"></div><b>大旺漫游</b><span>正在进入校园…</span></div>
 <script type="module" src="./game.js"></script>
+
 </body></html>

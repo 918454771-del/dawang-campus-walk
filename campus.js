@@ -520,7 +520,11 @@ export function createWorld(scene,render,low){
   }
   for(const side of [-1,1]){
     const v=side*(d/2-2.1)
-    for(let f=1;f<=F;f++){
+    // Final layout: residence 8 opens toward the clinic (negative Z);
+    // residence 9 opens toward the sports field (positive Z). The opposite
+    // end remains a solid facade with no projecting balcony slabs or rails.
+    const balconySide = num===8 ? -1 : 1
+    if(side===balconySide) for(let f=1;f<=F;f++){
       const y=f*3.14+.27
       B(0,y,v,b*2,.28,4.24,white)
       if(f===F)break
