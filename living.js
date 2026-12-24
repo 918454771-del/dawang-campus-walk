@@ -1,3 +1,4 @@
+import {residenceWing,podium,frontage} from './shangya.js'
 import {buildCounters} from './dining.js'
 // Ground floors in the residential quarter. The long axis of the dining hall is X.
 const P=Math.PI, cream=0xfff4df,white=0xfffbf1,iron=0x324349,wood=0x935932,
@@ -38,51 +39,21 @@ export function buildLivingArea(tools){
  for(const s of [-1,1])ground(cx,cz+s*2.5,46,.12,'basic',0xb49473,.061)
  for(const [x,z,w,d,floors,name,type] of buildings){
   if(type!=='diningWing')continue
-  const H=4.15+(floors-1)*3.02,k=z<cz?-1:1
-  map(x,z,w,d)
-  box(x,(H+4.08)/2,z,w,H-4.08,d,cream,'stone')
-  for(let i=0;i<floors-1;i++){
-   const y=4.15+3.02*i
-   box(x,y,z,w+.58,.21,d+.61,0xe7cbb1)
-   for(let j of [-1,1]){
-    const Z=z+j*(d/2+.075)
-    for(let n=-6;n<=6;n++){
-     const X=x+n*3.39
-     box(X,y+1.57,Z,2.52,1.94,.13,edge)
-     box(X,y+1.57,Z+j*.09,2.26,1.68,.082,(n+i)%4?glass:0x87a1a8,'glass')
-     box(X,y+1.57,Z+j*.16,.058,1.68,.05,cream)
-     box(X,y+2.02,Z+j*.16,2.26,.066,.052,cream)
-     box(X,y+.62,Z+j*.17,2.6,.125,.43,cream)
-     if((n+7)%2){
-      box(X-1.6,y+1.14,Z+.32*j,.84,.61,.53,0xe7e3d7)
-      for(let q=0;q<4;q++)box(X-1.6,y+.97+q*.096,Z+.61*j,.61,.039,.032,0x788383)
-     }
-    }
-    for(let n=-1;n<=1;n++){
-     const X=x+(w/2+.09)*j,Z=z+3.15*n
-     box(X,y+1.52,Z,.18,1.98,2.47,edge)
-     box(X+.12*j,y+1.52,Z,.1,1.73,2.24,glass,'glass')
-     box(X+.19*j,y+1.52,Z,.06,1.8,.084,cream)
-     box(X+.19*j,y+1.91,Z,.06,.086,2.28,cream)
-    }
-   }
-  }
-  box(x,H+.12,z,w+.63,.38,d+.6,cream)
-  box(x,H+.33,z,w-.42,.1,d-.52,0x79776b)
-  for(const j of [-1,1]){
-   box(x,H+.54,z+j*4.96,w,.52,.22,cream)
-   for(let a=-22;a<=22;a+=1.2)box(x+a,H+.91,z+j*4.96,.62,.33,.21,cream)
-   box(x+j*22.94,H+.54,z,.2,.51,d,cream)
-   box(x+j*20.8,H+.95,z,3.95,1.36,4.33,cream,'stone')
-   box(x+j*20.8,H+1.66,z,4.27,.17,4.59,edge)
-  }
+  const k=z<cz?-1:1
+  residenceWing(tools,x,z,w,d,floors,k<0?4:5)
   const face=z+k*5
   // Full-depth doorways to the third residence and the student parking lot.
   const door=-199
   for(const [a,b] of [[x-w/2,door-2.41],[door+2.41,x+w/2]])
     solid((a+b)/2,2.09,face,b-a,4.18,.23,cream,'stone')
   for(let q of [-1,1]){
-   solid(door+q*2.38,1.76,face,.19,3.52,5.24,green)
+   solid(door+q*2.38,1.76,face,.19,3.52,5.24,cream)
+   const side=door+q*2.49
+   box(side,1.95,face,.062,2.24,4.83,glass,'glass')
+   for(let m=-2;m<=2;m++)box(side+.05*q,1.95,face+m*1.2,.05,2.28,.061,iron)
+   box(side+.055*q,2.59,face,.055,.068,4.85,iron)
+   box(side+.055*q,.82,face,.19,.12,4.92,edge)
+   box(side+.055*q,.18,face,.12,.34,5.24,0x995641)
    for(let i=0;i<3;i++)box(door+q*2.25,1.6,face+k*(.05+i*.17),.095,3.2,.088,iron)
   }
   box(door,3.64,face,4.92,.91,5.38,green)
@@ -108,18 +79,11 @@ export function buildLivingArea(tools){
   text(x,3.59,Z+k*2.23,5.82,.84,name,'#fff7e5','#27534c',k>0?0:P,serif)
   for(let j of [-1,1])solid(x+j*2.69,1.62,Z+1.76*k,.28,3.22,.28,edge)
  }
+ podium(tools,cx,cz)
+ frontage(tools)
  // Clerestory over the main aisle, with end-to-end sight lines below.
  for(const k of [-1,1]){
   box(cx,4.1,cz+5.58*k,46,.3,6.02,cream)
-  {
-   const j=k,X=cx+21.5*j
-   box(X,8.24,cz,3.22,8.52,17.44,cream,'stone')
-   for(let n=0;n<2;n++)for(let q=-2;q<=2;q++){
-    box(X+1.67*j,6.35+n*3.81,cz+q*3.23,.13,2.34,2.74,glass,'glass')
-    box(X+1.76*j,6.35+n*3.81,cz+q*3.23,.077,2.36,.084,cream)
-   }
-   box(X,12.57,cz,3.56,.26,17.66,edge)
-  }
   const X=cx+k*23
   for(const j of [-1,1]){
    const Z=cz+j*10.87
@@ -134,9 +98,9 @@ export function buildLivingArea(tools){
    for(let n=0;n<4;n++)box(X+.31*k,1.79,cz+j*(3.55+n*.14),.15,3.39,.089,iron)
   }
   box(X+1.2*k,3.84,cz,3.76,.18,11.78,0xf7dfb9)
-  box(X+3.06*k,4.5,cz,.32,1.36,11.66,green)
-  box(X+2.91*k,5.23,cz,.58,.16,11.89,cream)
-  text(X+3.26*k,4.53,cz,10.24,1.1,'尚 雅 园 饭 堂','#ffedbe','',k*P/2,serif,.9)
+  box(X+3.06*k,4.185,cz,.32,1.025,11.66,green)
+  box(X+2.91*k,4.727,cz,.58,.12,11.89,cream)
+  text(X+3.26*k,4.181,cz,10.24,.898,'尚 雅 园 饭 堂','#ffedbe','',k*P/2,serif,.9)
   box(X-0.82*k,3.37,cz,.16,.71,6.04,green)
   for(const j of [-1,1])rod([X-0.82*k,3.66,cz+j*2.55],[X-0.82*k,4.2,cz+j*2.55],.024,iron)
   text(X-0.72*k,3.37,cz,5.92,.63,'一楼   ·   堂食区','#fff7e4','#205855',k*P/2)
@@ -155,7 +119,7 @@ export function buildLivingArea(tools){
   }
  }
  box(cx,4.53,cz,40,.096,5.34,0xbde1e1,'glass')
- for(let k of [-1,1])box(cx,4.18,cz+k*2.61,43,.39,.21,cream)
+ for(let k of [-1,1])box(cx,4.31,cz+k*2.61,43,.44,.21,cream)
  ground(-199,cz,4.72,37,'tile',0xfffcf0,.059)
  for(const k of [-1,1]){
    for(const j of [-1,1])ground(-199+k*2.35,cz+j*10.5,.093,16,'basic',0xb49572,.068)
@@ -180,7 +144,7 @@ export function buildLivingArea(tools){
  }
  for(let z=-156;z<-91;z+=6)if(Math.abs(z+137)>4)ground(-139,z,.125,3.1,'basic',0xf8cc6b,.024)
  for(let k of [-1,1]){
-  const x=cx+k*29.1,z=cz+4.21
+  const x=cx+k*29.1,z=cz+(k<0?9.35:4.21)
   pole(x,1.41,z,.07,2.89,iron);hit(x,z,.22,.22)
   for(let j of [-1,1]){
    text(x,2.65,z+.08*j,4.19,.69,'教学实训楼4栋  '+(j>0?'→':'←'),'#fff9e8','#235b50',j>0?0:P)

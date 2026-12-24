@@ -1,17 +1,20 @@
+import {insideLibrary,libraryViews,library} from './reading.js'
+import {views} from './lecture.js'
 import {windows,inHall} from './dining.js'
 import {stalls} from './living.js'
+import {stations} from './ebike.js'
 import {layout,trees} from './campus.js'
 import {dorms,buildings,parking,fence} from './plan.js'
 const P=Math.PI,D=2*P
 export const sites=[
- {id:'gate',name:'东门',label:'东门打卡',ico:'pin',x:3.6,z:2.1,h:1.6,r:5.7,spawn:[0,6.03,0,.18],tip:'从东门走进校园，盖下第一枚印章，或参加环校跑。'},
+ {id:'gate',name:'东门',label:'东门打卡',ico:'pin',x:2.87,z:2.1,h:1.6,r:5.7,spawn:[0,6.03,0,.18],tip:'从东门走进校园，盖下第一枚印章，或参加环校跑。'},
  {id:'class',name:'教学实训楼1栋',label:'机械设计课',ico:'book',x:-113,z:-43.53,h:1.65,r:3.64,spawn:[-113,-40.33,0,.021],tip:'进一楼教室，沿中间过道走到讲台，解一道齿轮题。'},
  {id:'drink',name:'自动售货机',label:'买瓶饮料',ico:'cup',x:-247,z:-153.58,h:1.74,r:3.09,spawn:[-247,-151.36,0,-.12],tip:'校园超市旁边摆着蓝色售货机，可以刷校园卡买一瓶冻柠茶。'},
  {id:'robot',name:'教学实训楼2栋',label:'启动机械臂',ico:'gear',x:-113,z:-73.04,h:1.3,r:4.12,spawn:[-113,-69.36,0,.037],tip:'走进机器人实训区，启动机械臂，观察它抓取和放下工件。'},
  {id:'bench',name:'湖畔长椅',label:'坐一会儿',ico:'bench',x:-57,z:-81,dir:1,h:1.05,r:2.9,spawn:[-54.8,-81,-P/2,-.28],tip:'栈桥边的长椅正对月亮湖。坐下来，点时间看看晚霞。'},
  {id:'court',name:'篮球场',label:'定点投篮',ico:'ball',x:-192,z:-66,h:1.01,r:4.21,spawn:[-192,-62.3,0,-.062],tip:'找田径场旁的篮球场，靠近地上的篮球，投进一球。'},
- {id:'hub',name:'圆梦园孵化城',label:'设计工坊',ico:'bulb',x:12,z:-200.6,h:1.82,r:5.6,spawn:[12,-195.7,0,.21],tip:'到圆梦园门口，为自己的机械设计工坊选一个创意项目。'},
- {id:'meal',name:'尚雅园饭堂',label:'查看饭堂档口',ico:'meal',x:-199,z:-152.5,h:1.64,r:3.1,spawn:[-199,-152.5,P/2,.049],tip:'一楼有 11 家档口。点平面图选餐，或从下方选择四个出入口。'},
+ {id:'hub',name:'圆梦园孵化城',label:'设计工坊',ico:'bulb',x:-14.5,z:-201.86,h:1.82,r:6.33,spawn:views.hub,tip:'从智汇大讲堂旁的门进入，楼上是 6 栋教学区。为自己的机械设计工坊选一个创意项目。'},
+ {id:'meal',name:'尚雅园饭堂',label:'查看饭堂档口',ico:'meal',x:-199,z:-152.5,h:1.64,r:3.1,spawn:[-199,-152.5,P/2,.049],tip:'4、5 栋共用的一楼饭堂，四个方向都能进。点平面图选档口。'},
  {id:'home',name:'学生公寓9栋',label:'回宿舍',ico:'bed',x:-270,z:-46.15,h:1.82,r:4.95,spawn:[-270,-43.53,0,.198],tip:'9栋天井设有羽毛球场。到任意一栋公寓休息都能恢复校园卡。'}
 ]
 function place(id,name,ico,label,x,z,r,spawn,tip){return {id,name,ico,label,x,z,r,h:1.62,spawn,tip}}
@@ -21,12 +24,13 @@ const directions={
  combo:'从 8 栋方向进门，沿左边档口往里走。',burger90:'从学生公寓 3 栋方向进门，右手第一间。',stir:'从 3 栋进门，经过 0090 汉堡再往右走。',
  buffet:'从 8 栋进门一直到底，在实训楼方向出口旁。',buffet2:'实训楼方向出口另一侧的取餐窗口。'
 }
-export const places=[...sites,
+export const places=[...sites,...stations,
  ...windows.map(s=>({...place(s.id,s.name,s.style==='drink'?'cup':'meal',s.id==='mixue'?'蜜雪冰城点单':s.name+'点餐',s.x+s.nx*.51,s.z+s.nz*.51,s.id==='mixue'?4.96:4.16,s.spawn,directions[s.id]||'沿尚雅园一楼的环形过道走到档口。'),counter:s})),
  place('lot','生活区停车场','pin','查看周边',-199,-107,4.5,[-199,-106,0,.06],'沿步道可直接走进尚雅园一楼。'),
  place('lake','月亮湖','cam','看湖畔风景',-7.4,-24.86,4.9,[-11.55,-23.3,-.205,-.083],'沿东门进来，绕过刻着湖名的景石，沿湖散步或去湖心亭。'),
  place('pier','湖心亭','cam','拍张纪念照',-28,-73,4.32,[-28.55,-73.4,2.999,-.068],'从教学区一侧走木栈桥进亭子，回头能看到湖岸和校门。'),
- place('hall','智汇大讲堂','talk','听讲座',-37,-201,6.6,[-37,-196,0,.097],'走进圆梦园旁的大讲堂，在观众席听一场机械设计讲座。'),
+ place('library','图书馆','book','借阅与自习',12,-206.4,4.4,libraryViews.reading,'从孵化城门前往北门走，穿过停车位中间的步道进馆。可以选书、借还书或坐下自习。'),
+ place('hall','智汇大讲堂','talk','听讲座',-37,-196,6.61,views.lecture,'正门朝圆梦园停车道。进门走到后排中间，右转看舞台，也可上楼到 5 栋教学区。'),
  place('stadium','田径场','run','跑一圈',-217,7.96,7.2,[-217,7.96,-P/2,.02],'到红色跑道，按路标跑一圈，挑战自己的最好成绩。'),
  place('t3','教学实训楼3栋','book','查看课程牌',-113,-108.66,4.5,[-113,-104.9,0,.015],'从湖侧或宿舍侧入楼，在一楼连通大厅查看实训课程。'),
  place('t4','教学实训楼4栋','book','查看课程牌',-113,-140.66,4.5,[-113,-136.9,0,.015],'靠近饭堂的教学实训楼，两面设有入口。大厅里有机械设计课提示。'),
@@ -49,16 +53,19 @@ export const places=[...sites,
  place('football','足球场','football','定点射门',-185,-14,5.56,[-188.8,-14,P/2,-.16],'足球场在红色跑道内。穿过绿色围栏的入口，靠近球门前的足球试一脚。'),
  place('tennis','网球场','pin','球场留影',-168,-206,7,[-168,-201.2,0,.016],'靠近学生公寓2栋和排球场。'),
  place('volley','排球场','pin','球场留影',-165,-186,5.26,[-165,-182.12,0,.016],'公寓区的排球场，紧挨着网球场。'),
- place('bus','校巴信息牌','map','查看校巴信息',8.4,-6,3.54,[8.4,-3.07,0,-.076],'东门旁设有游戏信息牌，可以查看校方公布的校巴上车地点。'),
+ place('bus','校巴信息牌','map','查看校巴信息',15.43,-6,3.54,[15.43,-3.91,0,-.076],'东门旁设有游戏信息牌，可以查看校方公布的校巴上车地点。'),
  ...dorms.slice(0,5).map(([x,z,w,d],i)=>{
    const k=i===3?-1:1
-   return place('dorm'+i,'学生公寓'+(i+1)+'栋','bed','回宿舍',x,z+k*(d/2+1.06),4.12,[x,z+k*(d/2+4.75),k===1?0:P,.22],i>=3?'楼下是尚雅园饭堂，从建筑两端可穿过饭堂。':'公寓楼下可以休息，补满校园卡，并获得公寓印章。')
+   return place('dorm'+i,'学生公寓'+(i+1)+'栋','bed','回宿舍',x,z+k*(d/2+1.06),4.12,[x,z+k*(d/2+4.75),k===1?0:P,.22],i>=3?'4、5 栋楼上分开，一楼连通，穿过尚雅园饭堂可到对面。':'公寓楼下可以休息，补满校园卡，并获得公寓印章。')
  }),
- place('dorm7','学生公寓8栋','bed','回宿舍',-271,-101,4.6,[-271,-97.1,0,.156],'从楼下穿过连廊，天井里有一块露天羽毛球场。')
+ place('dorm7','学生公寓8栋','bed','回宿舍',-271,-101,4.6,[-271,-97.1,0,.156],'穿过连廊是天井羽毛球场。上二楼阳台能看到对面的尚雅园和 4、5 栋。')
 ]
 export function dist(pt,p){return Math.hypot(pt.x-p.x,pt.z-p.z)}
 export function territory(p){
  const {x,z}=p
+ if(p.room)return p.room.name
+ if(insideLibrary(p)||Math.abs(x-library.x)<4&&z>=library.z&&z<library.z+6)return '图书馆'
+ if(Math.hypot(x+253.59,z+129.82)<1.28)return '8 栋阳台'
  if(inHall(p)){
   const shop=places.find(s=>s.counter&&dist(p,s)<s.r)
   return shop?shop.name:'尚雅园饭堂'
@@ -140,6 +147,9 @@ function groundMap(){
    c.fillStyle='#d8ccbb';c.fillRect(x-w*.463,z-d*.42,w*.926,d*.84)
    c.fillStyle='#f4ecdc';c.fillRect(x-w*.315,z-d*.3,w*.63,d*.6)
  }
+ c.fillStyle='#a7cdc3';c.fillRect(library.x-library.half,library.z-library.depth,library.half*2,library.depth)
+ c.fillStyle='#fff6d8';c.fillRect(library.x-2.4,library.z-9,4.8,23)
+ c.fillStyle='#22685e';c.fillRect(library.x-4.5,library.z-1,9,1.8)
  // Show the real pedestrian passages, not an unbroken roof over the courts.
  for(const [,y] of buildings.slice(0,4)){
    c.fillStyle='#fcf8e5';c.fillRect(-135,y-2.69,44,5.38)
@@ -209,6 +219,15 @@ export function mapUI(){
  const X=Math.sin(a)*d,Y=-Math.cos(a)*d
  if(focus)circle(c,X,Y,24,'#e6971b57')
  circle(c,X,Y,focus?15:11,'#fffdf7');circle(c,X,Y,focus?11:8,done[s.id]?'#157962':'#dd8b1f')
+ }
+ for(const s of stations){
+   const dx=s.x-p.x,dz=s.z-p.z,a=Math.atan2(dx,-dz)-ang,d=Math.hypot(dx,dz)*scale
+   if(d>=168||d<21)continue
+   const x=Math.sin(a)*d,y=-Math.cos(a)*d
+   circle(c,x,y,21,'#254643');circle(c,x,y,18,'#ffcf28')
+   c.fillStyle='#183132';c.beginPath()
+   for(const [u,v] of [[1,-14],[-10,2],[-1,2],[-5,14],[10,-3],[2,-3],[7,-14]])c.lineTo(x+u,y+v)
+   c.fill()
  }
  arrow(c,29)
  const X=Math.cos(ang)*159,Y=-Math.sin(ang)*159
@@ -280,7 +299,7 @@ export function mapUI(){
    c.save();c.translate(mx(0),my(0));c.scale(scale,scale);drawRoute(c,p,path,Math.max(1.65,2/scale));c.restore()
    const tags=[
     ['gate','东门',0,1,0],['south','南门',-274,23,0],['west','西南门',-245,-234,0],['parcel',small?'驿站':'菜鸟驿站',-285,-228,6],['guard',small?'岗亭':'保安室',-257,-217,6],['north','北门',82,-165,0],
-    ['hub',small?'圆梦园':'圆梦园孵化城',11,-219,1],['hall',small?'大讲堂':'智汇大讲堂',-39,-197,1],['park',small?'科技园':'大学科技园',69,-198,1],
+    ['hub',small?'圆梦园':'圆梦园孵化城',-12,-224,1],['hall',small?'大讲堂':'智汇大讲堂',-42,-198,1],['library','图书馆',15,-198,4],['park',small?'科技园':'大学科技园',69,-198,1],
     ['intl',small?'国际教育':'国际教育学院',69,-221,1],
     ['lake','月亮湖',-9,-60,3],['pier',small?'亭':'湖心亭',-28,-77,4],
     ['stadium','田径场',-233,7,3],['football','足球场',-208,-15,2],['court','篮球场',-202,-61,3],['lot','停车场',-204,-98,6],
@@ -309,12 +328,16 @@ export function mapUI(){
      const dx=c.measureText(str).width/2+(small?2:4),dy=fs*.84
      const x=Math.max(dx+2,Math.min(w-dx-2,u(X))),y=Math.max(dy+2,Math.min(h-dy-2,v(Z)))
      pts.push({x,y,dx,dy,s})
-     c.beginPath();c.roundRect(x-dx,y-dy,dx*2,dy*2,3);c.fillStyle=sel?'#ffdf88':s.ico==='meal'?'#ae4424':'#225b54';c.fill()
+     c.beginPath();c.roundRect(x-dx,y-dy,dx*2,dy*2,3);c.fillStyle=k===7?'#ffd137':sel?'#ffdf88':s.ico==='meal'?'#ae4424':'#225b54';c.fill()
      if(sel){c.strokeStyle='#954c26';c.lineWidth=1.25;c.stroke()}
      c.fillStyle=sel?'#533912':'#fff';c.fillText(str,x,y)
     }
     c.save();c.translate(u(p.x),v(p.z));c.rotate(ang+P);arrow(c,small?6:8);c.restore()
     return (x,y)=>pts.find(a=>Math.abs(x-a.x)<=a.dx&&Math.abs(y-a.y)<=a.dy)?.s||target
+   }
+   if(target.dock){
+     const labels=[[-22,20],[-218,-224],[56,-180]]
+     stations.forEach((s,i)=>tags.push([s.id,'电动车',...labels[i],7]))
    }
    const pts=[]
    c.textBaseline='middle';c.textAlign='center'
@@ -329,7 +352,7 @@ export function mapUI(){
      c.fillStyle=sel?'#ffdf88':['#246d90','#ae4142','#307252','#b87523','#246562','#c65332','#785e77'][k]
      c.beginPath();c.roundRect(x-dx,y-dy,dx*2,dy*2,sel?4:2.5);c.fill()
      if(sel){c.lineWidth=1.7;c.strokeStyle='#75471b';c.stroke()}
-     c.fillStyle=sel?'#503214':'#fffefa';c.fillText(txt,x,y+.5)
+     c.fillStyle=sel||k===7?'#342d19':'#fffefa';c.fillText(txt,x,y+.5)
      if(done[id]){circle(c,x+dx,y-dy,3.6,'#fff');circle(c,x+dx,y-dy,2.36,'#158060')}
    }
    c.save();c.translate(mx(p.x),my(p.z));c.rotate(ang);arrow(c,small?7:9);c.restore()

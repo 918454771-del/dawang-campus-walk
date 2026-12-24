@@ -1,4 +1,5 @@
 const drawings={
+ bike:'<circle cx="5" cy="16" r="3.6"/><circle cx="19" cy="16" r="3.6"/><path d="M5 16l3-6 3 6h3l3-7 2 7M15 6h1.2L17 9M6 10h4M11 2 8 6h4l-2 3"/>',
  football:'<circle cx="12" cy="12" r="9.8"/><path d="m12 7 5 4-2 5H9l-2-5 5-4Zm0 0V2.4M7 11l-4.4-1.5M17 11l4.4-1.5M9 16l-3 3.8m9-3.8 3 3.8"/>',
  racquet:'<ellipse cx="14" cy="9" rx="6" ry="7.8" transform="rotate(39 14 9)"/><path d="m9 15-6 7M6 19l-1-1M12 5l6 6m-8-3 5 6M18 5l-8 8"/>',
  campus:'<path d="M2 9 12 3l10 6H2ZM3 18h18M2 21h20M5 12v4m5-4v4m4-4v4m5-4v4"/>',
