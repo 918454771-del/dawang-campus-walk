@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1b423f">
 <title>大旺漫游 · 广东工商职业技术大学</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23135550'/%3E%3Cpath d='M8 18L24 8L40 18ZM9 38H39M12 34H36M14 22V32M24 22V32M34 22V32' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=15">
 </head>
 <body>
 <canvas id="scene" aria-label="第一人称校园场景"></canvas>
@@ -31,9 +31,9 @@
  <button id="race" class="glass" aria-label="退出跑步挑战" hidden></button><button id="act" hidden></button><div id="guide" hidden></div>
 </main>
 <div id="flash"></div>
-<div id="shot" hidden><strong>定点投篮</strong><p>指针进入金色区域时出手</p><div class="power"><i></i><em></em></div><button class="primary" id="throw">投篮</button><button class="close" id="quitShot" data-i="x" aria-label="离开球场挑战"></button></div>
+<div id="shot" hidden><strong>定点投篮</strong><p>指针进入金色区域时出手</p><div class="power"><i></i><em></em></div><button id="vLeft" hidden>◀ 左</button><button class="primary" id="throw">投篮</button><button id="vRight" hidden>右 ▶</button><button class="close" id="quitShot" data-i="x" aria-label="离开球场挑战"></button></div>
 <div id="overlay" hidden><section id="dialog" role="dialog" aria-modal="true" aria-label="校园互动"></section></div>
 <div id="toast" role="status" hidden></div>
 <div id="loading"><div class="loader"></div><b>大旺漫游</b><span>正在进入校园…</span></div>
-<script type="module" src="./game.js?v=14.1"></script>
+<script type="module" src="./game.js?v=15"></script>
 </body></html>

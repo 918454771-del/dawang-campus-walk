@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {createWorld} from './campus.js'
+import {createWorld} from './campus.js?v=15'
 export function init(){
 const low=matchMedia('(pointer:coarse)').matches||innerWidth<790||innerHeight<550&&innerWidth<960
 const renderer=new T.WebGLRenderer({canvas:document.querySelector('#scene'),antialias:true,powerPreference:'high-performance',alpha:false})
@@ -27,6 +27,7 @@ resize();window.addEventListener('resize',resize)
 const scene=new T.Scene()
 const world=createWorld(scene,renderer,low)
 function draw(t){
+ if(world.interior){renderer.render(world.interior,camera);return}
  world.animate(t,camera)
  renderer.render(scene,camera)
 }

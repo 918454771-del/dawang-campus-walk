@@ -1,3 +1,4 @@
+import {courtyard,frontage8,volleyballCourt} from './grounds.js'
 import {residencePlaque} from './shangya.js'
 import {buildLecturePair} from './lecture.js'
 import {buildFleet,stations} from './ebike.js'
@@ -392,10 +393,13 @@ export function createWorld(scene,render,low){
      B(c,y,0,g+.73,.19,d+.55,0xe6c9a6)
      B(c,y+.12,0,g+.79,.1,d+.65,white)
      B(inside-.86*k,y,0,1.88,.21,d+.18,white)
-     B(inside-1.7*k,y+.38,0,.14,.71,d,0xe6c5a0)
+     B(inside-1.7*k,y+.38,0,.14,.71,d,0xe7dace)
+     B(inside-1.72*k,y+.073,0,.28,.148,d,white)
+     if(f<6)rod([x+inside-1.24*k,y-.31,z-d/2],[x+inside-1.24*k,y-.31,z+d/2],.058,0xbf3329)
      B(inside-1.7*k,y+1.11,0,.085,.082,d,rail)
      for(let j=-5;j<=5;j++){
        let v=j*(d-3)/11
+       if(f<=5)B(inside-1.79*k,y+.42,v,.055,.416,1.43,0xc88667)
        const tint=rnd()<.37?0xa5bbba:0xc6d7d5
        B(outside+.083*k,y+1.65,v,.195,1.91,2.38,tint,'glass')
        B(outside+.217*k,y+1.65,v,.086,1.99,.085,white)
@@ -476,16 +480,23 @@ export function createWorld(scene,render,low){
       label(0,3.61,v+2.3*j,7.5,.29,'天井羽毛球场',j>0?0:P)
     }
     B(0,3.22,v,3.4,.087,.48,0xffffff,'lamp')
+    for(let j of [-1,1]){
+     rod([x-8,3.095,z+v+j*1.61],[x+8,3.095,z+v+j*1.61],.073,0xae2921)
+     B(3.71*j,.527,v,2.53,.91,.136,0x124883)
+     wall(3.71*j,v,2.53,.136)
+     label(3.71*j,.554,v-side*.085,2.35,.267,'广东工商职业技术大学',side===1?P:0)
+    }
   }
   {
-    path(x,z,10.4,18.7,'basic',.06,0x27726a)
+    path(x,z,10.4,18.7,'tile',.06,0xe6dfd5)
     map(x,z,10.4,18.7,'badminton')
-    ground(x,z,6.1,13.4,'basic',0x389778,.071)
+    ground(x,z,6.1,13.4,'tile',0xe1dcd5,.071)
     for(const k of [-1,1]){
       for(let a of [3.05,2.59])ground(x+a*k,z,.055,13.4,'basic',0xfffff4,.081)
       for(let a of [1.98,5.94,6.7])ground(x,z+a*k,6.15,.054,'basic',0xfffff4,.082)
       ground(x,z+k*4.34,.053,4.72,'basic',0xfffff4,.084)
-      pole(x+3.08*k,.85,z,.047,1.57,blue)
+      pole(x+3.08*k,.85,z,.047,1.57,0xfcce36)
+      rod([x+3.08*k,1,z],[x+3.58*k,.221,z],.024,0xecaa28)
       box(x+3.26*k,.164,z,.6,.18,.35,0x234e59)
       hit(x+3.26*k,z,.6,.36)
     }
@@ -748,7 +759,18 @@ export function createWorld(scene,render,low){
   hit(x,z,along?w-1.64:.07,along?.07:d-1.64)
  }
  playArea(-168,-206,16,24,0x5ba9a0,true)
- playArea(-165,-186,16,12,0xcc7869,true)
+ const volley=volleyballCourt({scene,box,ground,hit,pole,path,text})
+ courtyard({box,hit,rod,pole,ground,map,text,dot})
+ for(const [id,Z] of [[6,-193],[7,-162]]){
+  box(-241.64,1.49,Z,.26,2.98,2.2,0x76513e)
+  text(-241.43,2.94,Z,3.25,.64,'公寓 '+id+' 栋  ↑','#fff3ca','#245c58',P/2)
+ }
+ for(const [i,Z] of [-32,-64,-105,-137].entries()){
+   for(const k of [-1,1]){
+    text(-113+18.57*k,2.84,Z,4.22,.59,'楼梯间 · 阶梯教室','#fff9db','#25615d',-k*P/2)
+   }
+ }
+
  buildLivingArea({box,dot,rod,ground,art,path,hit,map,pole,text,finish,serif,font,buildings})
  // Paired roadside pillars at the secondary gates.
  for(const [x,z,name,rot] of secondaryGates){
@@ -772,7 +794,7 @@ export function createWorld(scene,render,low){
  if(x>52&&x<87&&z>-191&&z< -167)return
  if(x>-51&&x<33&&z>-229&&z<-182)return
  if(x>16&&x<35&&z>=-182&&z< -170)return
- if(x>-254&&x<-216&&z>-173&&z<-125)return
+ if(x>-254&&x<-216&&z>-173&&z<-125&&x> -235)return
  if(stations.some(d=>Math.abs(x-d.X)<4.4&&Math.abs(z-d.Z)<4.4))return
  if(z>=-39&&Math.abs(x)<=66&&(!clearOfEastRoad(x,z)||onPath(x,z,1.65)))return
  trees.push({x,z,s:H*.29})
@@ -1140,6 +1162,8 @@ export function createWorld(scene,render,low){
    if(!blocked(x,z,2)&&!onPath(x,z,2))tree(x,z,7.23,.94)
  }
  finish()
+ frontage8({box,ground,rod,pole,tree,hedge,hit,text,path})
+ finish()
  // Animated students with articulated limbs, backpacks and ground contact shadows
  const crowd=new T.Group();scene.add(crowd)
  const groupParts=new Map()
@@ -1327,5 +1351,5 @@ export function createWorld(scene,render,low){
  })
  }
  function rrBird(i){return 20+Math.sin(i*2.17)*3.6}
- return {fleet,animate,light,hoop,racket,shuttle,targetRing,football,ballShade,guide,startRobot(t){if(cycle>=0)fromRight=!fromRight;cycle=t},refresh(x,z){moveLight(x,z,true)}}
+ return {volley,fleet,animate,light,hoop,racket,shuttle,targetRing,football,ballShade,guide,startRobot(t){if(cycle>=0)fromRight=!fromRight;cycle=t},refresh(x,z){moveLight(x,z,true)}}
 }

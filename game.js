@@ -1,3 +1,5 @@
+import {makeInterior,building} from './floors.js'
+import {drill} from './volley.js'
 import {libraryViews,insideLibrary,readingDesk} from './reading.js'
 import {views,upper,roomBlocked} from './lecture.js'
 import {outlook,downstairs} from './shangya.js'
@@ -6,11 +8,11 @@ import {eastView} from './east.js'
 import {counters,doorViews,inHall} from './dining.js'
 import {stalls} from './living.js'
 import * as T from './three.js'
-import {init} from './scene.js'
-import {blocked,actors} from './campus.js'
-import {route,clearLine} from './navigate.js'
+import {init} from './scene.js?v=15'
+import {blocked,actors} from './campus.js?v=15'
+import {route,clearLine} from './navigate.js?v=15'
 import {beds,runCourse} from './plan.js'
-import {places,sites,mapUI,dist,territory} from './map.js'
+import {places,sites,mapUI,dist,territory} from './map.js?v=15'
 import {icon,renderIcons} from './icons.js'
 import {soundEngine} from './audio.js'
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s)
@@ -33,6 +35,7 @@ async function main(){
  const benches=beds.slice(1).map(([x,z,dir])=>({...sites[4],x,z,dir}))
  const signboard={id:'directions',ico:'map',label:'查看校园导览',x:-15.54,z:-5.92,r:3.1}
  let p={x:0,z:eastView(camera)[1]}
+ let inside=null
  let yaw=0,pitch=eastView(camera)[3],t=0,last=performance.now(),phase=0,walkDist=0,viewMoved=false
  let evening=false,mute=true,running=false,paused=false,modal='',focused=null,manual=null
  let target=null,seated=null,shot=null,locked=0,toastTimer,joystick=null,look=null
@@ -87,6 +90,7 @@ async function main(){
  }
  function teleport([x,z,a,b]){
  if(blocked(x,z))return false
+ dropInside()
  clearInputs();seated=null;p.room=null
  if(riding||parked){fleet.release();endRide();parked=null}
  p.x=x;p.z=z;yaw=a;pitch=b;viewMoved=true;lastRadar=-1
@@ -177,17 +181,90 @@ async function main(){
    manual=null;routeTarget=null;dismissTip();lastRadar=-1
    say(libraryDesk.borrowed()?'打开校园手册，阅读借来的书':'打开书架，选一本书来读','book')
  }})
+ function dropInside(){
+  if(!inside)return
+  world.interior=null;inside.dispose();inside=null;lastRadar=-1
+ }
+ function enterBuilding(id,f=0,room=0){
+  const spec=building(id)
+  if(!spec||race||shot)return
+  const spot=find(id)
+  if(!teleport(spot.spawn))return say('请先到楼门口','pin')
+  close();manual=target=routeTarget=focused=null
+  inside=makeInterior(spec);world.interior=inside.scene
+  world.guide(p,null);dismissTip()
+  arrive(f,room)
+  if(!room)say('直走上楼，平台处向右折返。也可点选层。','pin',3300)
+ }
+ function arrive(f,room=0){
+  close();inside.go(f,room);inside.update(evening)
+  yaw=room&&!inside.spec.dorm?.23:0;pitch=room?-.105:-.047
+  lastRadar=-1;viewMoved=true;syncHud()
+ }
+ function outside(){
+  const id=inside.spec.id
+  dropInside();close();yaw=find(id).spawn[2]+PI;pitch=-.055
+  syncHud()
+ }
+ function insideMenu(){
+  const {spec,state:a}=inside
+  const label=spec.dorm?'宿舍':'阶梯教室'
+  modalBox(spec.title+' · '+(a.f+1)+' 楼',
+    '<p>左梯向上，右梯向下。沿走廊从敞开的门走进'+label+'，也可选择楼层。</p>'+
+    '<div class="floors">'+Array.from({length:spec.levels},(_,i)=>'<button class="'+(i===a.f?'primary':'sub')+'" data-floor="'+i+'">'+(i+1)+'F</button>').join('')+'</div>'+
+    '<div class="row"><button id="roomIn" class="primary">去'+(Math.max(1,a.f)+1)+'楼'+label+'</button><button id="goOut" class="sub">回到楼外</button></div>'+
+    (a.room?'<div class="row"><button class="sub" id="doTask">'+(spec.dorm?'休息并补满校园卡':'答一道齿轮题')+'</button><button id="roomPhoto" class="sub">拍照</button></div>':''),{id:'floors',ico:spec.dorm?'bed':'book',sub:'楼层导览'})
+  $$('[data-floor]').forEach(b=>b.onclick=()=>arrive(+b.dataset.floor))
+  $('#goOut').onclick=outside
+  $('#roomIn').onclick=()=>arrive(Math.max(1,a.f),1)
+  if(a.room){
+   $('#doTask').onclick=()=>{
+    if(!spec.dorm)return course(sites[1])
+    data.money=50;data.parcel=false;close();timeOfDay(false,false);credit(sites[8],'休息好了，校园卡已补至 ¥50')
+   }
+   $('#roomPhoto').onclick=()=>{close();photo()}
+  }
+ }
+ function indoorHud(){
+  const {spec,state:a}=inside
+  const name=spec.num+'栋 · '+(a.room?(a.f+1)+'0'+a.room:(a.f+1)+'F')
+  const label=a.room?(spec.dorm?'宿舍':'阶梯教室')+' · 选层 / 出楼':'选层 / 出楼'
+  focused={id:'indoor',label}
+  if(act.dataset.focus!==label){
+   act.innerHTML='<kbd>E</kbd>'+icon(spec.dorm?'bed':'book')+label;act.dataset.focus=label
+  }
+  if($('#place').textContent!==name)$('#place').textContent=name
+  act.hidden=false;bikeLink.hidden=pin.hidden=$('#guide').hidden=true
+  if(t-lastRadar>.06||lastRadar<0){
+   inside.radar($('#radar').getContext('2d'),yaw);map.heading(yaw);lastRadar=t;clock()
+  }
+ }
+ function volleyball(){
+  releaseMouse();clearInputs();seated=null
+  shot={origin:[p.x,p.z,yaw,pitch]}
+  hud.hidden=true;shotBox.hidden=false;world.guide(p,null)
+  yaw=-PI/2;pitch=-.254
+  const left=$('#vLeft'),right=$('#vRight')
+  left.hidden=right.hidden=false;shotBox.classList.add('volley')
+  shot.volley=drill({model:world.volley,best:data.volley||0,portrait:camera.aspect<.9,
+   save(n){data.volley=n;save()},sound(){if(!mute)audio.ball()},
+   ui:{title:$('#shot strong'),message:$('#shot p'),button:shooter,needle:$('.power em'),zone:$('.power i'),left,right}})
+  left.onclick=()=>shot.volley.shift(-1);right.onclick=()=>shot.volley.shift(1)
+ }
  function extra(s){
+   if(s.id==='volley')return volleyball()
+   if(s.entry)return enterBuilding(s.entry)
    if(s.id==='library')return libraryDesk.shelf()
    const info=(title,body,actionsList=[])=>actions(title,body,[...actionsList,['继续漫游',close]],{sub:s.name,ico:s.ico})
    const nav=(id,txt)=>[txt,()=>openMap(find(id))]
    const shootView=['拍照留念',()=>{close();photo()}]
+   if(s.id==='road8')return info('8栋楼外',s.tip,[['进8栋楼梯间',()=>enterBuilding('dorm7')],nav('between','去羽毛球场'),shootView])
    if(s.id==='stadium')return startRace(true)
-   if(['football','bad','bad2'].includes(s.id))return startPractice(s)
-   if(s.id==='hall')return info('智汇大讲堂','今天的主题是机械设计与智能制造。下课后可以去实训区观察机械臂，也可以到圆梦园挑一个项目。',[['上楼去 5 栋教室',()=>upstairs('hall')],nav('robot','去实训区操作机械臂'),nav('hub','去圆梦园选设计项目'),shootView])
+   if(['football','bad','bad2','between'].includes(s.id))return startPractice(s)
+   if(s.id==='hall')return info('智汇大讲堂','今天的主题是机械设计与智能制造。下课后可以去实训区观察机械臂，也可以到圆梦园挑一个项目。',[['进5栋楼梯间',()=>enterBuilding('hall')],['上楼去 5 栋教室',()=>enterBuilding('hall',1,1)],nav('robot','去实训区操作机械臂'),nav('hub','去圆梦园选设计项目'),shootView])
    if(s.id==='bus')return info('教职工校巴','大旺校区 → 星湖校区<br>校方公布的上车点是<b>行政服务中心一楼门口</b>。这里是游戏里的信息牌。实际班次请以学校通知为准。')
-   if(s.id==='t3')return info('今天的实训','机械臂能先垂直提起工件，再回转到另一侧吗？去2栋的控制台，观察一次完整的搬运动作。',[nav('robot','查看实训区路线')])
-   if(s.id==='t4')return info('课前预习','一对外啮合齿轮的转向相反。主动轮转得快还是慢，要看两轮的齿数。',[nav('class','去1栋上机械设计课')])
+   if(s.id==='t3')return info('今天的实训','机械臂能先垂直提起工件，再回转到另一侧吗？去2栋的控制台，观察一次完整的搬运动作。',[['进楼梯间',()=>enterBuilding('t3')],nav('robot','查看实训区路线')])
+   if(s.id==='t4')return info('课前预习','一对外啮合齿轮的转向相反。主动轮转得快还是慢，要看两轮的齿数。',[['进楼梯间',()=>enterBuilding('t4')],nav('class','去1栋上机械设计课')])
    if(s.id==='park'){
      const cards={'智能送餐小车':'先规划绕过月亮湖的路线，再给小车加上防洒托盘。','自动浇花装置':'土壤湿度低时开泵，达到阈值便自动停下。','桌面分拣机械臂':'用颜色区分工件，再让夹爪把工件放到对应的料盘。'}
      return info(data.choice.hub||'校园创意作品展',cards[data.choice.hub]||'这里展示同学们为校园设计的机械作品。去圆梦园选择项目，再回来看看它的工作原理。',[nav('hub','前往创意工坊')])
@@ -293,6 +370,7 @@ async function main(){
  function interact(){
  if(race)return
  if(paused||shot||locked>t&&focused?.id==="robot")return
+ if(inside)return insideMenu()
  if(riding){park();return}
  if(p.room)return downstairsFromClass()
  if(seated?.study){return actions('窗边自习座','书桌旁可以看见停车道。',[[libraryDesk.borrowed()?'读《'+libraryDesk.borrowed()+'》':'挑一本书',libraryDesk.borrowed()?libraryDesk.read:libraryDesk.shelf],['起身',()=>{close();stand()}]],{ico:'book',sub:'图书馆'})}
@@ -305,21 +383,20 @@ async function main(){
  }
  if(s.id==='directions'){openMap();return}
  if(manual===s&&s.id!=='court'){manual=null;lastRadar=-1}
- if(s.id==='dorm7'){
-   actions('学生公寓 8 栋','从二楼阳台往对面看，左边是 4 栋，右边是 5 栋。尚雅园饭堂就在两栋的一楼。',[
-     ['上阳台看尚雅园',balcony],['回宿舍休息',()=>{focused=sites[8];close();interact()}],['去天井打羽毛球',()=>openMap(find('bad'))]
-   ],{ico:'bed',sub:'生活区'})
-   return
+ if(s.id==='home'||s.id.startsWith('dorm')){
+   const opts=[['进楼梯间',()=>enterBuilding(s.id)],['直接去二楼宿舍',()=>enterBuilding(s.id,1,1)]]
+   if(['dorm7','home'].includes(s.id))opts.push(['去8、9栋间羽毛球场',()=>openMap(find('between'))])
+   if(s.id==='dorm7')opts.push(['上阳台看尚雅园',balcony])
+   opts.push(['休息一下 · 补满校园卡',()=>{data.money=50;data.parcel=false;close();timeOfDay(false,false);credit(sites[8],'校园卡已补至 ¥50')}])
+   return actions(s.name,'进楼后沿楼梯上楼，穿过走廊就能进宿舍。',opts,{ico:'bed',sub:'生活区'})
  }
- if(s.id.startsWith('dorm')){s=sites[8];manual=null}
  if(!sites.includes(s)&&s.id!=='bench'){manual=null;return extra(s)}
  if(s.id==='gate')atGate(s)
- if(s.id==='class')course(s)
+ if(s.id==='class')return actions(s.name,'一楼是机械设计课，楼上有阶梯教室。',[['进楼梯间',()=>enterBuilding(s.id)],['上机械设计课',()=>course(s)]])
  if(s.id==='drink')shop(s)
  if(s.id==='meal')return openMap(s)
  if(s.id==='robot'){
- teleport(s.spawn);world.startRobot(t);locked=t+6.3
- credit(s,'机械臂已启动，正在搬运工件')
+ return actions(s.name,'一楼是机器人实训区。',[['启动机械臂',()=>{close();teleport(s.spawn);world.startRobot(t);locked=t+6.3;credit(s,'机械臂已启动，正在搬运工件')}],['进楼梯间',()=>enterBuilding(s.id)]])
  }
  if(s.id==='bench'){
  seated={x:p.x,z:p.z,yaw,pitch};p.x=s.x+s.dir*.24;p.z=s.z;yaw=s.dir*PI*.5;pitch=.017;viewMoved=true
@@ -329,12 +406,7 @@ async function main(){
  const list=['桌面分拣机械臂','智能送餐小车','自动浇花装置']
  actions('你的创意项目','如果要为校园设计一件机械作品，你最想做哪一个？选中的项目会记进校园手册。',list.map(str=>[str,()=>{
  data.choice.hub=str;close();credit(s,'已选项目 · '+str)
- }]).concat([['上楼去 6 栋教室',()=>upstairs('hub')]]),{ico:'bulb',sub:'圆梦园孵化城 · 创意工坊'})
- }
- if(s.id==='home'){
- actions('回到宿舍','今天收集了 '+tally()+' 枚印章。休息后会回到午后，校园卡恢复至 50 元，已收集的印章继续保留。',[
- ['休息一下',()=>{data.money=50;data.parcel=false;close();timeOfDay(false,false);credit(s,'精神满满，校园卡已补至 ¥50')}],
- ['继续逛逛',close]],{ico:'bed',sub:'学生公寓'})
+ }]).concat([['进6栋楼梯间',()=>enterBuilding('hub')],['去6栋阶梯教室',()=>enterBuilding('hub',1,1)]]),{ico:'bulb',sub:'圆梦园孵化城 · 创意工坊'})
  }
  if(s.id==='court')startShot(s)
  }
@@ -365,10 +437,11 @@ async function main(){
  function openMap(selected){
  if(shot)return
  if(race)return quitRace()
- let pick=selected||manual||target||sites.find(s=>!data.done[s.id])||sites[0]
+ let pick=selected||(inside&&find(inside.spec.id))||manual||target||sites.find(s=>!data.done[s.id])||sites[0]
+ if(pick.entry)pick=find(pick.entry)
  if(!places.includes(pick))pick=sites[0]
  modalBox('校园地图','<div class="columns"><div class="cartography"><canvas id="atlas" aria-label="大旺校区游戏地图，西南门在左上方，北门在右侧"></canvas><button id="zoomArea" class="sub" hidden>全校地图</button></div><section class="mapright"><div class="tabs"></div><div class="list maplist"></div><div class="selectedInfo"><b id="mapName"></b><p id="mapInfo"></p><div class="entrychoices" hidden><button id="lakeDoor">湖侧入口</button><button id="dormDoor">宿舍侧入口</button><button id="toThird">3 栋方向出口</button><button id="toLot">停车场出口</button></div></div><div class="row"><button class="sub" id="navTo"></button><button class="primary" id="travel">快速前往</button></div></section></div>',{id:'map',cls:'big',sub:'大旺校区　/　西向上 · 游戏示意图',ico:'map'})
- const groups=[['集章',sites],['教学', ['class','robot','t3','t4','hub','hall','library','park','intl'].map(find)],['生活',['meal','street','lot','west','guard','parcel',...stalls.map(a=>a[0]),'clinic','store','drink','dorm7','home','bus','dorm0','dorm1','dorm2','dorm3','dorm4'].map(find)],['饭堂',['meal',...counters.map(a=>a.id)].map(find)],['游玩',['football','bad','bad2','stadium','court','lake','pier','bench','tennis','volley'].map(find)],['校门',['gate','bikeEast','west','bikeWest','north','bikeNorth','south'].map(find)]]
+ const groups=[['集章',sites],['教学', ['class','robot','t3','t4','hub','hall','library','park','intl'].map(find)],['生活',['dorm7','home','road8','meal','street','lot','west','guard','parcel',...stalls.map(a=>a[0]),'clinic','store','drink','bus','dorm0','dorm1','dorm2','dorm3','dorm4','dorm5','dorm6'].map(find)],['饭堂',['meal',...counters.map(a=>a.id)].map(find)],['游玩',['volley','between','bad','bad2','football','stadium','court','lake','pier','bench','tennis'].map(find)],['校门',['gate','bikeEast','west','bikeWest','north','bikeNorth','south'].map(find)]]
  let resolve,tab=-1,full=false
  const axes={class:-32,robot:-64,t3:-105,t4:-137}
  const tabs=$('.tabs'),list=$('.maplist')
@@ -413,6 +486,22 @@ async function main(){
    $('#toLot').onclick=()=>toDoor(3)
    $('#lakeDoor').onclick=()=>toDoor(1)
    $('#dormDoor').onclick=()=>toDoor(-1)
+   const spec=building(s.id)
+   if(spec){
+    $('.entrychoices').hidden=false
+    const four=eight||!!academic||s.id in axes
+    $('.entrychoices').classList.toggle('four',four)
+    if(four){
+      $('#toThird').hidden=$('#toLot').hidden=false
+      $('#toThird').textContent=$('#lakeDoor').textContent;$('#toLot').textContent=$('#dormDoor').textContent
+      $('#toThird').onclick=()=>toDoor(1);$('#toLot').onclick=()=>toDoor(-1)
+    }
+    $('#lakeDoor').textContent='进楼梯间'
+    $('#dormDoor').textContent=spec.dorm?'二楼宿舍':'阶梯教室'
+    $('#lakeDoor').onclick=()=>enterBuilding(s.id)
+    $('#dormDoor').onclick=()=>enterBuilding(s.id,1,1)
+   }else if(meal){$('#toThird').textContent='3 栋方向出口';$('#toLot').textContent='停车场出口'}
+   $('#travel').textContent=s.id==='volley'?'开始排球挑战':s.id==='between'?'开始练习发球':'快速前往'
    $('#navTo').textContent=manual===pick?'取消导航':riding?'骑行导航':'步行导航'
    const detail=['street','guard','parcel','clinic','store','drink','west',...stalls.map(a=>a[0])].includes(s.id)
    if(!detail&&!dining)full=false
@@ -429,10 +518,11 @@ async function main(){
  })
  set(pick)
  $('#atlas').onclick=e=>set(resolve(e.offsetX,e.offsetY))
- $('#navTo').onclick=()=>{if(p.room)downstairsFromClass();manual=manual===pick?null:pick;routeTarget=null;close();lastRadar=-1;say(manual?'沿地面箭头前往'+manual.name:'已取消导航','pin')}
+ $('#navTo').onclick=()=>{if(inside)outside();if(p.room)downstairsFromClass();manual=manual===pick?null:pick;routeTarget=null;close();lastRadar=-1;say(manual?'沿地面箭头前往'+manual.name:'已取消导航','pin')}
  $('#travel').onclick=()=>{
  if(!teleport(pick.spawn)){say('落点被挡住了，请从附近步行前往','pin');return}
  manual=pick;routeTarget=null;close();dismissTip();$('#toast').hidden=true;syncHud()
+ if(pick.id==='volley'||pick.id==='between'){manual=null;extra(pick)}
  }
  }
  $('#map').onclick=()=>openMap()
@@ -442,7 +532,7 @@ async function main(){
  const done=data.done[s.id]
  return '<button class="tilebtn" data-visit="'+i+'">'+icon(s.ico)+'<span>'+s.name+'</span><small>'+(done?(data.choice[s.id]||'已盖章'):s.label)+'</small>'+(done?'<span style="flex:0" class="stamped">'+icon('check')+'</span>':'')+'</button>'
  }).join('')
- modalBox('校园手册','<div class="line"><small>校园卡　¥ '+data.money+'.00</small><small>投篮命中　'+data.best+' 次</small></div><div class="list">'+list+'</div><div class="row"><button class="primary" id="openAtlas">查看地图</button>'+(tally()==sites.length?'<button class="sub" id="souvenir">漫游纪念照</button>':'')+'</div>',{sub:'校园印章　'+tally()+' / '+sites.length,id:'journal',ico:'book'})
+ modalBox('校园手册','<div class="line"><small>校园卡　¥ '+data.money+'.00</small><small>投篮 '+data.best+' · 排球 '+(data.volley||0)+'/6</small></div><div class="list">'+list+'</div><div class="row"><button class="primary" id="openAtlas">查看地图</button>'+(tally()==sites.length?'<button class="sub" id="souvenir">漫游纪念照</button>':'')+'</div>',{sub:'校园印章　'+tally()+' / '+sites.length,id:'journal',ico:'book'})
  if(libraryDesk.borrowed()){
   const el=document.createElement('button');el.className='tilebtn'
   el.innerHTML=icon('book')+'<span>《'+libraryDesk.borrowed()+'》</span><small>借阅中 · 打开</small>'
@@ -503,11 +593,11 @@ async function main(){
    hud.hidden=true;shotBox.hidden=false;world.guide(p,null)
    if(kick)teleport([-189.55,-14,PI/2,-.198])
    else{
-     const center=s.id==='bad'?-122:-68
+     const center=s.id==='between'?-95:s.id==='bad'?-122:-68
      shot.center=center
-     teleport([s.x+.69,center+6.26,-.124,-.039])
+     if(s.id==='between')teleport([-264.24,-95.69,-PI/2+.124,-.039]);else teleport([s.x+.69,center+6.26,-.124,-.039])
      world.shuttle.visible=true;world.targetRing.visible=true;world.racket.visible=true
-     world.targetRing.position.set(s.x-1.18,.099,center-4.48)
+     if(s.id==='between')world.targetRing.position.set(-274.98,.112,-93.82);else world.targetRing.position.set(s.x-1.18,.099,center-4.48)
    }
    $('#shot strong').textContent=kick?'足球场 · 定点射门':s.name+' · 定点发球'
    $('#shot p').textContent=kick?'指针进入金色区域时射门':'瞄准网对面的金色落点，在金色区域发球'
@@ -545,6 +635,11 @@ async function main(){
      world.racket.position.set(x+.89,1.024,center+4.94)
      world.racket.rotation.set(-.2-1.13*Math.sin(Math.min(1,dt/.44)*PI),0,-.93+.65*Math.sin(Math.min(1,dt/.45)*PI))
      world.shuttle.position.set(x+.94+(-2.12+aim)*travel,1.348-1.188*r+10.38*r*(1-r),center+4.36-8.84*travel)
+     if(s.id==='between'){
+       world.racket.position.set(-265.56,1.024,-95.89)
+       world.racket.rotation.reorder('YXZ');world.racket.rotation.y=PI/2
+       world.shuttle.position.set(-266.14-8.84*travel,1.348-1.188*r+10.38*r*(1-r),-95.94+(2.12-aim)*travel)
+     }
      world.shuttle.rotation.x=2.79*(1-r)
      world.shuttle.rotation.y=dt*10
    }
@@ -576,11 +671,17 @@ async function main(){
  }
  function leaveShot(){
  if(!shot)return
+ if(shot.volley){
+  world.volley.reset();shotBox.classList.remove('volley')
+  $('#vLeft').hidden=$('#vRight').hidden=true
+  $('.power i').style.cssText='';shooter.disabled=false
+ }
  if(shot.practice)resetPractice()
  teleport(shot.origin);shot=null;hud.hidden=false;shotBox.hidden=true
  world.hoop.position.set(-191.46,.197,-66)
  }
  function shoot(){
+ if(shot?.volley)return shot.volley.fire()
  if(!shot||shot.release)return
  shot.won=Math.abs(shot.indicator-.5)<=.13;shot.release=t
  shooter.textContent=shot.practice?(shot.kick?'射门！':'发球！'):'投出去了…';shooter.disabled=true
@@ -624,6 +725,9 @@ async function main(){
  if(!paused&&!shot&&performance.now()-lastUnlock<180)return
  if(shot)leaveShot();else if(paused)close();else if(p.room)downstairsFromClass();else if(seated)stand();else settings()
  return
+ }
+ if(shot?.volley&&['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(k)){
+  e.preventDefault();if(!e.repeat)shot.volley.shift(k==='KeyA'||k==='ArrowLeft'?-1:1);return
  }
  if(shot){if(k==='Space'||k==='KeyE'){e.preventDefault();if(!e.repeat)shoot()}return}
  if(paused){if(!e.repeat&&((k==='KeyM'&&modal==='map')||(k==='KeyJ'&&modal==='journal')||(k==='KeyC'&&modal==='photo')))close();return}
@@ -719,6 +823,13 @@ async function main(){
  const ar=held('ArrowRight')-held('ArrowLeft'),ap=held('ArrowUp')-held('ArrowDown')
  if(ar||ap){viewMoved=true;yaw+=ar*dt*1.76*data.sens;pitch=clamp(pitch+ap*dt*1.16*data.sens,-1.26,1.36)}
  const forward=held('KeyW')-held('KeyS')+controlY,side=held('KeyD')-held('KeyA')+controlX
+ if(inside){
+   const f=clamp(forward,-1,1),s=clamp(side,-1,1),speed=(keys.has('ShiftLeft')||keys.has('ShiftRight')||running?4.25:2.54)*dt/Math.max(1,Math.hypot(f,s))
+   inside.move((Math.sin(yaw)*f+Math.cos(yaw)*s)*speed,(-Math.cos(yaw)*f+Math.sin(yaw)*s)*speed)
+   if(f||s)phase+=speed*3.11
+   if(!mute)audio.frame(t,!!(f||s),false)
+   return f||s||ar||ap
+ }
  if(riding){
    pitch=clamp(pitch,-.72,.86)
    const stop=braking||keys.has('Space')
@@ -768,6 +879,7 @@ async function main(){
   guidePoint=trail[0]||manual
  }
  function syncHud(){
+ if(inside)return indoorHud()
  if(p.room){
    const room=p.room
    focused={id:'down'+room.num,label:'回到一楼'}
@@ -856,12 +968,22 @@ async function main(){
  const dt=clamp(elapsed,.001,.26);last=now;t+=dt
  let moving=!!look||!!shot||performance.now()-lookTime<370
  if(!shot)moving=!!walk(Math.min(elapsed,.5))||moving
+ else if(shot.volley)shot.volley.update(dt)
  else flight()
  quality(moving,elapsed)
  const bob=data.bob&&!shot&&!seated&&!riding?Math.sin(phase)*.028:0
  const zoom=seated?.balcony?Math.min(1.95,Math.max(1,camera.aspect*Math.tan(camera.fov*PI/360)/.532)):1
  if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix()}
  camera.position.set(p.x,(p.room?.y||0)+(riding?1.486:seated?.balcony?5.33:seated?.study?1.296:seated?1.16:1.67)+bob,p.z)
+ if(inside){
+  const a=inside.state
+  camera.position.set(a.x,a.y-a.f*inside.H+1.61+bob,a.z)
+  inside.update(evening)
+ }
+ if(shot?.volley){
+  camera.position.set(-152.6,4.52,-186)
+  pitch=innerHeight<550?-.401:innerHeight<800?-.34:-.275
+ }
  camera.rotation.set(pitch,-yaw,0,'YXZ')
  camera.updateMatrixWorld()
  if(race)tickRace()
@@ -879,9 +1001,13 @@ async function main(){
  // Optional starting views for shared links. Reset navigation when changing views.
  function startView(){
    if(shot||race||paused)return
+   if(location.hash==='#dorm8')return enterBuilding('dorm7',1,1)
+   if(location.hash==='#stairs8')return enterBuilding('dorm7')
+   if(location.hash==='#lecture1')return enterBuilding('class',1,1)
+   if(location.hash==='#volley'){if(teleport(find('volley').spawn))volleyball();return}
    if(location.hash==='#shangya')return balcony()
    if(location.hash==='#class5'||location.hash==='#class6')return upstairs(location.hash==='#class5'?'hall':'hub')
-   const dest={...views,...libraryViews,below8:downstairs,bikeEast:stations[0].spawn,bikeWest:stations[1].spawn,bikeNorth:stations[2].spawn,east:eastView(camera),insideEast:[0,-15,PI,.44],west:find('west').spawn,meal:doorViews.dorm8,from8:[-215.53,-151.51,.86,.116],from3:[-199,-162.32,-.898,.11],mixue:find('mixue').spawn,burger90:find('burger90').spawn,parking:doorViews.parking,third:doorViews.dorm3,street:streetViews.gate,clinic:streetViews.clinic,dining:find('meal').spawn}[location.hash.slice(1)]
+   const dest={between:find('between').spawn,road8:find('road8').spawn,...views,...libraryViews,below8:downstairs,bikeEast:stations[0].spawn,bikeWest:stations[1].spawn,bikeNorth:stations[2].spawn,east:eastView(camera),insideEast:[0,-15,PI,.44],west:find('west').spawn,meal:doorViews.dorm8,from8:[-215.53,-151.51,.86,.116],from3:[-199,-162.32,-.898,.11],mixue:find('mixue').spawn,burger90:find('burger90').spawn,parking:doorViews.parking,third:doorViews.dorm3,street:streetViews.gate,clinic:streetViews.clinic,dining:find('meal').spawn}[location.hash.slice(1)]
    if(Array.isArray(dest)&&teleport(dest)){manual=null;routeTarget=null;dismissTip()}
  }
  startView();addEventListener('hashchange',startView)
