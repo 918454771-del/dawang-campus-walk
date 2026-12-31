@@ -1,6 +1,6 @@
 // One-metre routing grid. Walkable road surfaces are cheaper than shortcuts on grass.
-import {obstacles,layout,limit,blocked} from './campus.js?v=16'
-import {waterAt} from './plan.js?v=16'
+import {obstacles,layout,limit,blocked} from './campus.js?v=16.1'
+import {waterAt} from './plan.js?v=16.1'
 const x0=limit.l,z0=limit.t,w=limit.r-x0+1,h=limit.b-z0+1
 const toIndex=(x,z)=>Math.round(x-x0)+Math.round(z-z0)*w
 const xy=i=>({x:i%w+x0,z:Math.floor(i/w)+z0})

@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {createWorld} from './campus.js?v=16'
+import {createWorld} from './campus.js?v=16.1'
 export function init(){
 const low=matchMedia('(pointer:coarse)').matches||innerWidth<790||innerHeight<550&&innerWidth<960
 const renderer=new T.WebGLRenderer({canvas:document.querySelector('#scene'),antialias:true,powerPreference:'high-performance',alpha:false})

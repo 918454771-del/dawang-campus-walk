@@ -1,5 +1,5 @@
-import {makeInterior,building} from './floors.js?v=16'
-import {drill} from './volley.js?v=16'
+import {makeInterior,building} from './floors.js?v=16.1'
+import {drill} from './volley.js?v=16.1'
 import {libraryViews,insideLibrary,readingDesk} from './reading.js'
 import {views,upper,roomBlocked} from './lecture.js'
 import {outlook,downstairs} from './shangya.js'
@@ -8,11 +8,11 @@ import {eastView} from './east.js'
 import {counters,doorViews,inHall} from './dining.js'
 import {stalls} from './living.js'
 import * as T from './three.js'
-import {init} from './scene.js?v=16'
-import {blocked,actors} from './campus.js?v=16'
-import {route,clearLine} from './navigate.js?v=16'
-import {badminton,volleyball as vb,beds,runCourse} from './plan.js?v=16'
-import {places,sites,mapUI,dist,territory} from './map.js?v=16'
+import {init} from './scene.js?v=16.1'
+import {blocked,actors} from './campus.js?v=16.1'
+import {route,clearLine} from './navigate.js?v=16.1'
+import {badminton,entrances,volleyball as vb,beds,runCourse} from './plan.js?v=16.1'
+import {places,sites,mapUI,dist,territory} from './map.js?v=16.1'
 import {icon,renderIcons} from './icons.js'
 import {soundEngine} from './audio.js'
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s)
@@ -324,7 +324,7 @@ async function main(){
  data.money-=price;data.choice[s.id]=title;close();credit(s,title+'　−¥'+price+'　余额 ¥'+data.money)
  },'¥ '+price+'.00']),{ico:s.ico,sub:'自动售货机 · 校园卡支付'})
  }
- const chat=['教学实训楼1栋一楼有道齿轮题，黑板上写了公式，一眼就能看懂。','8栋和9栋之间有四片羽毛球场，两边各两片。从操场过去，先到9栋。','月亮湖边的长椅很舒服。坐下后点右上角的时间，可以看晚霞。','我刚从圆梦园回来，那里可以选机械设计的创意项目。','从8栋走到尚雅园，穿过一楼就能往实训楼4栋走。']
+ const chat=['教学实训楼1栋一楼有道齿轮题，黑板上写了公式，一眼就能看懂。','8栋和9栋的天井里各有两片羽毛球场。从操场过去，先到9栋。','月亮湖边的长椅很舒服。坐下后点右上角的时间，可以看晚霞。','我刚从圆梦园回来，那里可以选机械设计的创意项目。','从8栋走到尚雅园，穿过一楼就能往实训楼4栋走。']
  function visitDock(dock){
    if(race||shot||riding)return
    if(!teleport(dock.spawn))return
@@ -385,7 +385,7 @@ async function main(){
  if(manual===s&&s.id!=='court'){manual=null;lastRadar=-1}
  if(s.id==='home'||s.id.startsWith('dorm')){
    const opts=[['进楼梯间',()=>enterBuilding(s.id)],['直接去二楼六人间',()=>enterBuilding(s.id,1,1)]]
-   if(['dorm7','home'].includes(s.id))opts.push(['去8、9栋间羽毛球场',()=>openMap(find(s.id==='home'?'bad2':'between'))])
+   if(['dorm7','home'].includes(s.id))opts.push(['去本栋天井羽毛球场',()=>openMap(find(s.id==='home'?'bad2':'between'))])
    if(s.id==='dorm7')opts.push(['上阳台看尚雅园',balcony])
    opts.push(['休息一下 · 补满校园卡',()=>{data.money=50;data.parcel=false;close();timeOfDay(false,false);credit(sites[8],'校园卡已补至 ¥50')}])
    return actions(s.name,'进楼后沿楼梯上楼，穿过走廊就能进宿舍。',opts,{ico:'bed',sub:'生活区'})
@@ -506,7 +506,7 @@ async function main(){
    const detail=['street','guard','parcel','clinic','store','drink','west',...stalls.map(a=>a[0])].includes(s.id)
    if(!detail&&!dining&&!s.court)full=false
    const zoom=$('#zoomArea')
-   $('#atlas').setAttribute('aria-label',s.court&&!full?'8、9栋间四片羽毛球场':dining&&!full?'尚雅园一楼档口与四个出入口':detail&&!full?'小宝美食街地图，从西南门朝里看':'大旺校区游戏地图，西南门在左上方，北门在右侧')
+   $('#atlas').setAttribute('aria-label',s.court&&!full?s.court.block+'栋天井羽毛球场':dining&&!full?'尚雅园一楼档口与四个出入口':detail&&!full?'小宝美食街地图，从西南门朝里看':'大旺校区游戏地图，西南门在左上方，北门在右侧')
    dlg.querySelector('.eyebrow').innerHTML=icon('map')+(s.court&&!full?'羽毛球场　/　点击选场':dining&&!full?'尚雅园一楼　/　点击档口选餐':detail&&!full?'小宝美食街　/　从西南门向里看':'大旺校区　/　西向上 · 游戏示意图')
    zoom.hidden=!detail&&!dining&&!s.court;zoom.textContent=full?(s.court?'球场地图':dining?'饭堂地图':'街区地图'):'全校地图'
    zoom.onclick=()=>{full=!full;set(pick)}
@@ -593,10 +593,10 @@ async function main(){
    hud.hidden=true;shotBox.hidden=false;world.guide(p,null)
    if(kick)teleport([-189.55,-14,PI/2,-.198])
    else{
-     const {x,z}=s.court
+     const {x,z,dir}=s.court
      teleport(s.spawn)
      world.shuttle.visible=true;world.targetRing.visible=true;world.racket.visible=true
-     world.targetRing.position.set(x-4.48,.112,z+1.18)
+     world.targetRing.position.set(x-1.18*dir,.112,z-4.48*dir)
    }
    $('#shot strong').textContent=kick?'足球场 · 定点射门':s.name+' · 定点发球'
    $('#shot p').textContent=kick?'指针进入金色区域时射门':'瞄准网对面的金色落点，在金色区域发球'
@@ -630,10 +630,10 @@ async function main(){
    }else{
      const travel=1-(1-r)**1.43
      const aim=won?off*5:Math.sign(off)*(.93+Math.abs(off)*2.8)
-     const {x,z}=s.court
-     world.racket.position.set(x+4.94,1.024,z-.89)
-     world.racket.rotation.set(-.2-1.13*Math.sin(Math.min(1,dt/.44)*PI),PI/2,-.93+.65*Math.sin(Math.min(1,dt/.45)*PI),'YXZ')
-     world.shuttle.position.set(x+4.36-8.84*travel,1.348-1.188*r+10.38*r*(1-r),z-.94+(2.12-aim)*travel)
+     const {x,z,dir}=s.court
+     world.racket.position.set(x+.89*dir,1.024,z+4.94*dir)
+     world.racket.rotation.set(-.2-1.13*Math.sin(Math.min(1,dt/.44)*PI),dir===1?0:PI,-.93+.65*Math.sin(Math.min(1,dt/.45)*PI),'YXZ')
+     world.shuttle.position.set(x+dir*(.94+(-2.12+aim)*travel),1.348-1.188*r+10.38*r*(1-r),z+dir*(4.36-8.84*travel))
      world.shuttle.rotation.x=2.79*(1-r)
      world.shuttle.rotation.y=dt*10
    }
@@ -1001,7 +1001,7 @@ async function main(){
    if(location.hash==='#volley'){if(teleport(find('volley').spawn))volleyball();return}
    if(location.hash==='#shangya')return balcony()
    if(location.hash==='#class5'||location.hash==='#class6')return upstairs(location.hash==='#class5'?'hall':'hub')
-   const dest={between:[-249.6,-95,-PI/2,-.065],...Object.fromEntries(badminton.map(c=>['court'+c.block+c.no,find(c.id).spawn])),road8:find('road8').spawn,...views,...libraryViews,below8:downstairs,bikeEast:stations[0].spawn,bikeWest:stations[1].spawn,bikeNorth:stations[2].spawn,east:eastView(camera),insideEast:[0,-15,PI,.44],west:find('west').spawn,meal:doorViews.dorm8,from8:[-215.53,-151.51,.86,.116],from3:[-199,-162.32,-.898,.11],mixue:find('mixue').spawn,burger90:find('burger90').spawn,parking:doorViews.parking,third:doorViews.dorm3,street:streetViews.gate,clinic:streetViews.clinic,dining:find('meal').spawn}[location.hash.slice(1)]
+   const dest={between:entrances[8],yard8:entrances[8],yard9:entrances[9],...Object.fromEntries(badminton.map(c=>['court'+c.block+c.no,find(c.id).spawn])),road8:find('road8').spawn,...views,...libraryViews,below8:downstairs,bikeEast:stations[0].spawn,bikeWest:stations[1].spawn,bikeNorth:stations[2].spawn,east:eastView(camera),insideEast:[0,-15,PI,.44],west:find('west').spawn,meal:doorViews.dorm8,from8:[-215.53,-151.51,.86,.116],from3:[-199,-162.32,-.898,.11],mixue:find('mixue').spawn,burger90:find('burger90').spawn,parking:doorViews.parking,third:doorViews.dorm3,street:streetViews.gate,clinic:streetViews.clinic,dining:find('meal').spawn}[location.hash.slice(1)]
    if(Array.isArray(dest)&&teleport(dest)){manual=null;routeTarget=null;dismissTip()}
  }
  startView();addEventListener('hashchange',startView)

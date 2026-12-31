@@ -1,4 +1,4 @@
-import {courtyard,frontage8,volleyballCourt} from './grounds.js?v=16'
+import {courtyard,frontage8,volleyballCourt} from './grounds.js?v=16.1'
 import {residencePlaque} from './shangya.js'
 import {buildLecturePair} from './lecture.js'
 import {buildFleet,stations} from './ebike.js'
@@ -9,7 +9,7 @@ import {random,tex,canopy,glassTex,pavement,star,font,serif,crest,skyWorld} from
 const P=Math.PI,V=T.Vector3,R=random(401),rr=(a,b)=>a+(b-a)*R(),pick=a=>a[Math.floor(R()*a.length)]
 const unit=new T.BoxGeometry(1,1,1), panel=new T.PlaneGeometry(1,1), ball=new T.SphereGeometry(1,10,7),lump=new T.IcosahedronGeometry(1,0)
 export const obstacles=[],layout=[],trees=[],actors=[],lights=[]
-import {dorms,buildings,parking,beds,secondaryGates,roadLines,fence,fieldDoors,waterAt,lake,runCourse} from './plan.js?v=16'
+import {dorms,buildings,parking,beds,secondaryGates,roadLines,fence,fieldDoors,waterAt,lake,runCourse} from './plan.js?v=16.1'
 export const limit={l:-301,r:94,t:-242,b:45}
 export function blocked(x,z,r=.36){
  if(x<limit.l+r||x>limit.r-r||z<limit.t+r||z>limit.b-r)return true
@@ -477,7 +477,7 @@ export function createWorld(scene,render,low){
       B(j*5.24,h/2,v,.73,h,4.15,0xf2dbbb,'stone');wall(j*5.24,v,.74,4.15)
       B(0,3.98,v+2.16*j,9.62,1.41,.23,jade)
       label(0,4.14,v+2.29*j,8.87,.79,'学生公寓 '+num+' 栋',j>0?0:P)
-      label(0,3.61,v+2.3*j,7.5,.29,'学生公寓 · 六人间',j>0?0:P)
+      label(0,3.61,v+2.3*j,7.5,.29,'天井羽毛球场',j>0?0:P)
     }
     B(0,3.22,v,3.4,.087,.48,0xffffff,'lamp')
     for(let j of [-1,1]){

@@ -1,32 +1,32 @@
 import * as T from './three.js'
 import {tex} from './materials.js'
-import {badminton,volleyball} from './plan.js?v=16'
+import {badminton,volleyball} from './plan.js?v=16.1'
 const P=Math.PI,both=[-1,1],ivory=0xf7f2e8,gold=0xf9c438,navy=0x154989
-// The open apron leaves an unobstructed route between both doorways.
+// The strip outside the buildings stays clear. Each atrium contains a pair
+// of regulation-sized courts, with independent transverse nets.
 export function courtyard({box,hit,rod,pole,ground,map,text,dot}){
- ground(-270.5,-95,34.8,22,'tile',0xddd8ce,.067)
- map(-270.5,-95,34.8,22,'tile')
+ ground(-270.5,-95,34.8,8,'tile',0xddd8ce,.067)
+ map(-270.5,-95,34.8,8,'tile')
  for(const {x,z,block,no} of badminton){
   const accent=block===8?0x21685f:0x205878
-  map(x,z,13.4,6.1,'badminton')
-  ground(x,z,13.48,6.18,'tile',0xb7bdb8,.076)
+  map(x,z,6.1,13.4,'badminton')
+  ground(x,z,6.18,13.48,'tile',0xb7bdb8,.076)
   for(const s of both){
-   for(const f of [3.05,2.59])ground(x,z+f*s,13.48,.055,'basic',0xffffff,.084)
-   for(const f of [1.98,5.94,6.7])ground(x+f*s,z,.061,6.18,'basic',0xffffff,.084)
-   ground(x+4.34*s,z,4.71,.057,'basic',0xffffff,.083)
-   const Z=z+s*3.11
-   pole(x,.88,Z,.038,1.595,gold)
-   box(x,.173,Z+s*.34,.51,.21,.65,navy)
-   box(x,.311,Z+s*.51,.42,.138,.35,accent)
-   rod([x,1.04,Z],[x,.33,Z+s*.58],.023,gold)
-   for(const k of both)dot(x+k*.215,.16,Z+s*.69,.067,.097,.095,0x343337)
-   hit(x,Z+s*.34,.52,.756)
-   // Number plates fixed to the existing net weights.
-   for(const k of both)text(x+k*.214,.305,Z+s*.51,.34,.124,block+'-'+no,'#fff9d9',block===8?'#21685f':'#205878',k*P/2)
+   for(const f of [3.05,2.59])ground(x+f*s,z,.066,13.48,'basic',0xffffff,.084)
+   for(const f of [1.98,5.94,6.7])ground(x,z+f*s,6.18,.068,'basic',0xffffff,.084)
+   ground(x,z+4.34*s,.064,4.71,'basic',0xffffff,.083)
+   const X=x+s*3.11
+   pole(X,.88,z,.038,1.595,gold)
+   box(X+s*.34,.173,z,.65,.21,.51,navy)
+   box(X+s*.51,.311,z,.35,.138,.42,accent)
+   rod([X,1.04,z],[X+s*.58,.33,z],.023,gold)
+   for(const k of both)dot(X+s*.69,.16,z+k*.215,.095,.097,.067,0x343337)
+   hit(X+s*.34,z,.756,.52)
+   for(const k of both)text(X+s*.51,.305,z+k*.214,.34,.124,block+'-'+no,'#fff9d9',block===8?'#21685f':'#205878',k===1?0:P)
   }
-  for(let j=-49;j<=49;j++)box(x,1.258,z+j*.063,.011,.723,.008,0x5c5253)
-  for(let j=0;j<13;j++)box(x,.906+j*.059,z,.01,.009,6.22,0x524848)
-  box(x,1.647,z,.042,.058,6.29,ivory);hit(x,z,.077,6.33)
+  for(let j=-49;j<=49;j++)box(x+j*.063,1.258,z,.008,.723,.011,0x5c5253)
+  for(let j=0;j<13;j++)box(x,.906+j*.059,z,6.22,.009,.01,0x524848)
+  box(x,1.647,z,6.29,.058,.042,ivory);hit(x,z,6.33,.077)
  }
 }
 // Broad asphalt bend, chevron island, no-parking hatching and raised rain gardens.
