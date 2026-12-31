@@ -3,8 +3,8 @@ import {views} from './lecture.js'
 import {windows,inHall} from './dining.js'
 import {stalls} from './living.js'
 import {stations} from './ebike.js'
-import {layout,trees} from './campus.js?v=15'
-import {dorms,buildings,parking,fence} from './plan.js'
+import {layout,trees} from './campus.js?v=16'
+import {badminton,volleyball as vb,dorms,buildings,parking,fence} from './plan.js?v=16'
 const P=Math.PI,D=2*P
 export const sites=[
  {id:'gate',name:'东门',label:'东门打卡',ico:'pin',x:2.87,z:2.1,h:1.6,r:5.7,spawn:[0,6.03,0,.18],tip:'从东门走进校园，盖下第一枚印章，或参加环校跑。'},
@@ -15,7 +15,7 @@ export const sites=[
  {id:'court',name:'篮球场',label:'定点投篮',ico:'ball',x:-192,z:-66,h:1.01,r:4.21,spawn:[-192,-62.3,0,-.062],tip:'找田径场旁的篮球场，靠近地上的篮球，投进一球。'},
  {id:'hub',name:'圆梦园孵化城',label:'设计工坊',ico:'bulb',x:-14.5,z:-201.86,h:1.82,r:6.33,spawn:views.hub,tip:'从智汇大讲堂旁的门进入，楼上是 6 栋教学区。为自己的机械设计工坊选一个创意项目。'},
  {id:'meal',name:'尚雅园饭堂',label:'查看饭堂档口',ico:'meal',x:-199,z:-152.5,h:1.64,r:3.1,spawn:[-199,-152.5,P/2,.049],tip:'4、5 栋共用的一楼饭堂，四个方向都能进。点平面图选档口。'},
- {id:'home',name:'学生公寓9栋',label:'进入9栋',ico:'bed',x:-270,z:-46.15,h:1.82,r:4.95,spawn:[-270,-43.53,0,.198],tip:'9栋天井设有羽毛球场。到任意一栋公寓休息都能恢复校园卡。'}
+ {id:'home',name:'学生公寓9栋',label:'进入9栋',ico:'bed',x:-270,z:-46.15,h:1.82,r:4.95,spawn:[-270,-43.53,0,.198],tip:'朝8栋方向走，楼外有两片靠近9栋的羽毛球场。到任意一栋公寓休息都能恢复校园卡。'}
 ]
 function place(id,name,ico,label,x,z,r,spawn,tip){return {id,name,ico,label,x,z,r,h:1.62,spawn,tip}}
 const directions={
@@ -48,13 +48,12 @@ export const places=[...sites,...stations,
  place('west','西南门','pin','看看附近',-250,-233,5.5,[-249.5,-229.5,-2.7,.074],'进门右手是保安室，再向右是菜鸟驿站，往前走到小宝美食街。'),
  place('north','北门','pin','北门留影',84,-165,5.36,[79.2,-165,P/2,.18],'从北门沿路走，经过大学科技园，到圆梦园孵化城。'),
  place('south','南门','pin','南门留影',-275,24,5.42,[-275,19.18,P,.18],'南门在田径场一角，从这里能望见红色跑道。'),
- place('bad','8栋天井羽毛球场','racquet','练习发球',-271,-117.1,4.9,[-271,-113.6,0,.045],'走进8栋底层连廊，抬头能看见天井。沿球场边线绕过球网可以去另一边。'),
- place('bad2','9栋天井羽毛球场','racquet','练习发球',-270,-63.1,4.9,[-270,-59.6,0,.045],'从操场旁进9栋天井，穿过连廊就是球场。往里走可以接着去8栋。'),
+ ...badminton.map(c=>({...place(c.id,c.block+'栋侧羽毛球场 · '+c.no+'号','racquet','练习发球',
+   c.x+4.5,c.z,3.85,[c.x+6.26,c.z-.69,-P/2+.124,-.039],
+   '8、9栋之间有四片露天场地。点图选场，或走到球场发球区练习。'),court:c})),
  place('football','足球场','football','定点射门',-185,-14,5.56,[-188.8,-14,P/2,-.16],'足球场在红色跑道内。穿过绿色围栏的入口，靠近球门前的足球试一脚。'),
- place('tennis','网球场','pin','球场留影',-168,-206,7,[-168,-201.2,0,.016],'靠近学生公寓2栋和排球场。'),
- place('volley','排球场','ball','发球与接球',-160,-185,6.1,[-158.7,-184.6,-P/2,-.12],'每局三次发球、三次接球。左右选区，等指针进入金色范围出手。'),
- place('road8','8栋楼外','pin','看看8栋外街景',-245,-138,3.4,[-245,-139,P,-.05],'沿着黄线向前走，右手边是8栋宿舍。过了分流岛可以从连廊去羽毛球场。'),
- place('between','8、9栋间羽毛球场','racquet','练习发球',-265.9,-95,3.94,[-264,-95,-P/2,.062],'从8栋连廊出来，灰砖球场就在两栋之间。黄柱边可练习发球。'),
+ place('volley','排球场','ball','发球与接球',vb.x-1.2,vb.z+5,6.1,[vb.x,vb.z+7.1,0,-.12],'每局三次发球、三次接球。左右选区，等指针进入金色范围出手。'),
+ place('road8','8栋楼外','pin','看看8栋外街景',-245,-138,3.4,[-245,-139,P,-.05],'沿着黄线向前走，右手边是8栋宿舍。过了分流岛右转就能看见四片羽毛球场。'),
  place('dorm5','学生公寓6栋','bed','进6栋楼梯间',-239.22,-193,3.9,[-238.2,-193,-P/2,.118],'小宝美食街东侧楼梯口，二楼起可进宿舍。'),
  place('dorm6','学生公寓7栋','bed','进7栋楼梯间',-239.22,-162,3.9,[-238.2,-162,-P/2,.118],'从美食街侧门上楼，沿走廊进入宿舍。'),
  place('bus','校巴信息牌','map','查看校巴信息',15.43,-6,3.54,[15.43,-3.91,0,-.076],'东门旁设有游戏信息牌，可以查看校方公布的校巴上车地点。'),
@@ -66,14 +65,17 @@ export const places=[...sites,...stations,
    const k=i===3?-1:1
    return place('dorm'+i,'学生公寓'+(i+1)+'栋','bed','进入'+(i+1)+'栋',x,z+k*(d/2+1.06),4.12,[x,z+k*(d/2+4.75),k===1?0:P,.22],i>=3?'4、5 栋楼上分开，一楼连通，穿过尚雅园饭堂可到对面。':'公寓楼下可以休息，补满校园卡，并获得公寓印章。')
  }),
- place('dorm7','学生公寓8栋','bed','进入8栋',-271,-101,4.6,[-272,-98.97,.28,.116],'穿过连廊是天井羽毛球场。上二楼阳台能看到对面的尚雅园和 4、5 栋。')
+ place('dorm7','学生公寓8栋','bed','进入8栋',-271,-106,3.4,[-271,-104.65,0,.116],'楼外靠近8栋的一排有两片羽毛球场。上二楼阳台能看到对面的尚雅园和 4、5 栋。')
 ]
 export function dist(pt,p){return Math.hypot(pt.x-p.x,pt.z-p.z)}
 export function territory(p){
  const {x,z}=p
  if(p.room)return p.room.name
- if(Math.abs(x+270.5)<9&&Math.abs(z+95)<5.54)return '8、9栋间羽毛球场'
- if(Math.abs(x+165)<8.7&&Math.abs(z+186)<5.9)return '排球场'
+ if(Math.abs(x+270.5)<17.4&&Math.abs(z+95)<10.8){
+  const c=badminton.find(q=>Math.abs(x-q.x)<7.3&&Math.abs(z-q.z)<3.66)
+  return c?c.block+'栋侧 · 羽毛球 '+c.no+'号场':'8、9栋间羽毛球场'
+ }
+ if(Math.abs(x-vb.x)<vb.w/2&&Math.abs(z-vb.z)<vb.d/2)return '排球场'
  if(insideLibrary(p)||Math.abs(x-library.x)<4&&z>=library.z&&z<library.z+6)return '图书馆'
  if(Math.hypot(x+253.59,z+129.82)<1.28)return '8 栋阳台'
  if(inHall(p)){
@@ -87,9 +89,9 @@ export function territory(p){
  }
  if(z>-5&&Math.abs(x)<19)return '东门'
  if(Math.abs(x+217)<=42&&Math.abs(z+14)<=16.13)return '足球场'
- for(const [n,X,Y] of [[8,-271,-122],[9,-270,-68]]){
-   if(Math.abs(x-X)<6.21&&Math.abs(z-Y)<10.91)return n+'栋天井羽毛球场'
-   if(Math.abs(x-X)<8.3&&Math.abs(z-Y)<20.54)return n+'栋天井'
+ for(const n of [8,9]){
+   const [X,Y,,depth]=dorms[n-1]
+   if(Math.abs(x-X)<8.3&&Math.abs(z-Y)<depth/2)return n+'栋天井'
  }
  if(x>=-280&&x<=-154&&z>=-41.5&&z<=13.5)return '田径场'
  if(x>=-241&&x<=-161&&z>=-77&&z<=-47.5)return '篮球场'
@@ -173,14 +175,19 @@ function groundMap(){
    c.fillStyle='#'+tone.toString(16).padStart(6,'0');c.fillRect(x-(k<0?5.8:4),-179+21.5*k,k<0?11.6:8,3)
  }
 
- for(const [x,z] of [[-271,-122],[-270,-68]]){
+ for(const [x,z,,d] of dorms.slice(7)){
    for(const k of [-1,1]){
-    c.fillStyle='#e0ceb3';c.fillRect(x-8.37,z+18*k-1.55,16.74,3.1)
+    c.fillStyle='#e0ceb3';c.fillRect(x-8.37,z+(d/2-2.1)*k-1.55,16.74,3.1)
    }
-   c.fillStyle='#3b9780';c.fillRect(x-5.2,z-9.35,10.4,18.7)
-   c.strokeStyle='#fffbea';c.lineWidth=.36;c.strokeRect(x-3.05,z-6.7,6.1,13.4)
-   c.fillStyle='#fafcda';c.fillRect(x-3.28,z-.33,6.56,.66)
  }
+ for(const {x,z,block} of badminton){
+   c.fillStyle=block===8?'#388175':'#43758a';c.fillRect(x-6.7,z-3.05,13.4,6.1)
+   c.strokeStyle='#fffbea';c.lineWidth=.2;c.strokeRect(x-6.7,z-3.05,13.4,6.1)
+   c.fillStyle='#fafcda';c.fillRect(x-.17,z-3.21,.34,6.42)
+ }
+ c.fillStyle='#cf8158';c.fillRect(vb.x-4.2,vb.z-7.5,8.4,15)
+ c.strokeStyle='#fffbea';c.lineWidth=.27;c.strokeRect(vb.x-4.2,vb.z-7.5,8.4,15)
+ c.fillStyle='#fffbea';c.fillRect(vb.x-4.55,vb.z-.2,9.1,.4)
  for(let t of trees){
    circle(c,t.x+.28,t.z+.52,t.s*.89,'#548265')
    circle(c,t.x,t.z,t.s*.91,'#719d62')
@@ -302,6 +309,31 @@ export function mapUI(){
    const c=canvas.getContext('2d'),w=canvas.clientWidth,h=canvas.clientHeight
    canvas.width=w*2;canvas.height=h*2;c.scale(2,2)
    if(!full&&(target.counter||target.id==='meal'))return hallMap(c,w,h,p,ang,target,path)
+   if(!full&&target.court){
+     const zoom=Math.min(w/38,h/30),u=x=>w/2+(x+270.5)*zoom,v=z=>h/2+(z+95)*zoom
+     c.fillStyle='#e9e4d8';c.fillRect(0,0,w,h)
+     c.save();c.translate(u(0),v(0));c.scale(zoom,zoom)
+     c.drawImage(backing,-310,-250,420,300)
+     drawRoute(c,p,path,.38);c.restore()
+     c.textAlign='center';c.textBaseline='middle'
+     c.font='bold '+Math.min(17,Math.max(11,zoom*1.55))+'px sans-serif'
+     for(const [n,z] of [[8,-107.65],[9,-82.35]]){
+       c.fillStyle='#264a47';c.fillText('学生公寓 '+n+' 栋',w/2,v(z))
+     }
+     const courts=places.filter(q=>q.court)
+     for(const q of courts){
+       const {x,z,block,no}=q.court,selected=q===target
+       c.strokeStyle=selected?'#ef9b24':'#f9f8e9';c.lineWidth=selected?3:1
+       c.strokeRect(u(x-6.7),v(z-3.05),13.4*zoom,6.1*zoom)
+       c.fillStyle=selected?'#ffda7d':'#ffffff'
+       c.beginPath();c.roundRect(u(x-4.75),v(z-1.4),9.5*zoom,2.8*zoom,zoom*.55);c.fill()
+       c.fillStyle='#183f40';c.fillText(block+'栋 · '+no+'号',u(x),v(z),8.7*zoom)
+     }
+     if(Math.abs(p.x+270.5)<18&&Math.abs(p.z+95)<14){
+       c.save();c.translate(u(p.x),v(p.z));c.rotate(ang);arrow(c,7);c.restore()
+     }
+     return (a,b)=>courts.find(({court:q})=>Math.abs(a-u(q.x))<=7.7*zoom&&Math.abs(b-v(q.z))<=4.5*zoom)||target
+   }
    const scale=Math.min(w/416,h/296),small=scale<1.34
    let mx=x=>w/2+(x+102)*scale,my=z=>h/2+(z+104)*scale
    c.fillStyle='#84af8d';c.fillRect(0,0,w,h)
@@ -313,13 +345,12 @@ export function mapUI(){
     ['intl',small?'国际教育':'国际教育学院',69,-221,1],
     ['lake','月亮湖',-9,-60,3],['pier',small?'亭':'湖心亭',-28,-77,4],
     ['stadium','田径场',-233,7,3],['football','足球场',-208,-15,2],['court','篮球场',-202,-61,3],['lot','停车场',-204,-98,6],
-    ['bad',small?'羽毛球':'8栋羽毛球',-271,-126,3],['bad2',small?'羽毛球':'9栋羽毛球',-270,-74,3],
-    ['between','羽毛球',-270.5,-95,3],['tennis','网球',-162,-207,3],['volley','排球',-162,-188,3],
+    [target.court?target.id:'between',small?'羽毛球':'羽毛球 × 4',-270.5,-95,3],['volley','排球',vb.x,vb.z,3],
     ['meal',small?'尚雅园':'尚雅园饭堂',-193,-152.5,5],['street',small?'小宝美食街':'小宝美食街',-265,-178,5],
     ['clinic','校医室',-282,-146,6],['store','超市',-250,-148,6],
     ['bus','校巴',20,-12,6],['bench','长椅',-59,-89,4],
     ...['class','robot','t3','t4'].map((id,i)=>[id,(small?'实训':'教学实训楼')+(i+1)+'栋',-113,[-32,-64,-105,-137][i],1]),
-    ...dorms.map(([x,z],i)=>[i===8?'home':'dorm'+i,(small?'公寓':'学生公寓')+(i+1),x,i>6?z+14:i===3?z-2:i===4?z+2:z,2]).filter((_,i)=>i!==5&&i!==6)
+    ...dorms.map(([x,z],i)=>[i===8?'home':'dorm'+i,(small?'公寓':'学生公寓')+(i+1),x,i>6?z:i===3?z-2:i===4?z+2:z,2]).filter((_,i)=>i!==5&&i!==6)
    ]
    const local=['street','guard','parcel','clinic','drink','store','west',...stalls.map(a=>a[0])]
    if(!full&&local.includes(target.id)){

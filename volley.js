@@ -55,8 +55,8 @@ export function drill({model,ui,save,best=0,sound,portrait}){
   time+=dt
   if(phase==='over')return
   const receive=round%2===1
-  ring.position.set(-165+(receive?4.42:-4.56),.093,-186-target*width)
-  pads.position.set(-160.25,.84+(phase==='return'?.27*Math.max(0,1-time*2):0),-186-side*width)
+  ring.position.set(receive?4.42:-4.56,.093,-target*width)
+  pads.position.set(4.75,.84+(phase==='return'?.27*Math.max(0,1-time*2):0),-side*width)
   if(phase==='serve'){
     pos=.5-.5*Math.cos(time*2.23)
     place(5.9,1.52+.043*Math.sin(4*time),-side*width*.28)

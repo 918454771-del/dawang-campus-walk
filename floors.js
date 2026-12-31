@@ -12,7 +12,7 @@ export function building(id){
 }
 // Stair height is independent of the raised seating platforms in lecture rooms.
 export function walkPlan(spec){
- const {dorm,levels}=spec,H=dorm?3.6:4.8,W=dorm?5.2:11.2,D=dorm?9.3:13.8
+ const {dorm,levels}=spec,H=dorm?3.6:4.8,W=dorm?5.2:11.2,D=dorm?12.02:13.8
  const run=4.2,end=6.3,door=dorm?W/2:1.28
  const state={x:-3,z:2.5,h:0,y:0,f:0,room:0,stair:false}
  function step(x,z){
@@ -35,9 +35,9 @@ export function walkPlan(spec){
     if(z>-.32&&Math.abs(u-door)>.56)return false
     if(z<-.28)room=1+Math.floor(x/W)
     if(dorm){
-     if(z< -1.05&&z> -6.52&&Math.abs(u-W/2)>1.05)return false
-     if(Math.abs(z+7.26)<.34&&Math.abs(u-W/2)>.47)return false
-     if(z< -7.46&&u>W-1.38)return false
+     if(z< -1.05&&z> -9.85&&Math.abs(u-W/2)>1.05)return false
+     if(Math.abs(z+D-2.04)<.34&&Math.abs(u-W/2)>.47)return false
+     if(z< -D+1.84&&u>W-2.08)return false
     }else{
      const lane=Math.abs(u-W/2)
      if(z< -11.15&&z> -12.87&&lane<1.65)return false
@@ -130,13 +130,13 @@ export function makeInterior(spec){
    const side=C+s*W/2
    b(side,H/2,-D/2,.13,H,D,cream)
    b(side,.092,-D/2,.17,.185,D,0x78594a)
-   for(let i=0;i<2;i++){
-    const Z=-2.47-2.72*i
+   for(let i=0;i<3;i++){
+    const Z=-2.47-2.72*i,bedNo=1+i+(s>0?3:0)
     const q=(u,y,v,w,h,d,c,rot=0)=>b(side-s*u,y,Z+v,w,h,d,c,rot*s)
     // Powder-coated steel loft, guard panels and mosquito-net frame.
     q(.597,.012,0,1.06,.011,2.17,0x987658)
     q(.605,1.91,0,1.09,.09,2.13,white)
-    q(.58,2.013,0,1,.12,2.04,[0x56738d,0x90a5ac,0xb6a29a,0x466785][i+(s>0?2:0)])
+    q(.58,2.013,0,1,.12,2.04,[0x56738d,0x90a5ac,0xb6a29a,0x466785,0xa17762,0x608b83][bedNo-1])
     q(.55,2.115,-.73,.73,.146,.38,cream)
     for(const k of both){
      for(const u of [.126,1.107]){
@@ -151,7 +151,7 @@ export function makeInterior(spec){
     q(1.104,2.204,0,.044,.36,2.02,pale)
     for(let j=0;j<3;j++)q(1.112,1.885+j*.055,0,.057,.032,2.12,white)
     q(1.106,2.443,0,.052,.047,2.11,white);q(1.125,2.23,0,.049,.409,.043,white)
-    sign(side-s*1.14,2.14,Z+.79,.13,.13,String(1+i+(s>0?2:0)),-s*P/2,'#ffcc42','#862d17')
+    sign(side-s*1.14,2.22,Z+.75,.23,.19,String(bedNo),-s*P/2,'#ffcc42','#862d17')
     // Cabinet, writing desk with return, laptop, chair and cubbies.
     q(.47,.95,-.747,.81,1.84,.54,cream)
     for(const [y,ht] of [[.703,1.24],[1.625,.483]]){
@@ -182,8 +182,8 @@ export function makeInterior(spec){
     }
    }
   }
-  for(const z of [-1.98,-5.33])light(C,z)
-  const Z=-7.26
+  for(const z of [-2.47,-5.19,-7.91])light(C,z)
+  const Z=2.04-D
   for(const s of both){
    const u=C+s*1.64
    b(u,1.5,Z,1.97,3,.104,cream)
@@ -197,11 +197,11 @@ export function makeInterior(spec){
   b(C-.59,1.021,Z-1.13,.082,.07,.15,0xf6cc72)
   ac(C+.45,Z+.18,3.042)
   b(C,.51,-D,W,1.024,.159,cream);b(C,1.045,-D,W,.079,.23,ink)
-  b(C+1.82,.425,-8.55,.71,.83,.68,white)
-  b(C+1.82,.876,-8.55,.57,.069,.48,blue)
-  b(C+1,.245,-8.23,.41,.08,.4,0xdf433e)
-  for(const s of both)for(const j of both)b(C+1+s*.16,.12,-8.23+.16*j,.051,.24,.053,0xc43632)
-  b(C,2.55,-8.5,W,.036,.036,iron)
+  b(C+1.82,.425,Z-1.29,.71,.83,.68,white)
+  b(C+1.82,.876,Z-1.29,.57,.069,.48,blue)
+  b(C+1,.245,Z-.97,.41,.08,.4,0xdf433e)
+  for(const s of both)for(const j of both)b(C+1+s*.16,.12,Z-.97+.16*j,.051,.24,.053,0xc43632)
+  b(C,2.55,Z-1.24,W,.036,.036,iron)
  }
  function lecture(X){
   const C=X+W/2
@@ -354,7 +354,7 @@ export function makeInterior(spec){
    begin()
    for(let i=0;i<2&&level;i++){
     const x=door+i*W
-    sign(x,2.898,.098,1.55,.438,(level+1)+'0'+(i+1)+' '+(dorm?'宿舍':'阶梯教室'))
+    sign(x,2.898,.098,1.85,.438,(level+1)+'0'+(i+1)+' '+(dorm?'六人间':'阶梯教室'))
     sign(x,2.881,-.095,1.34,.36,'安全出口',P)
    }
    sign(-2,1.7,.138,.71,.694,(level+1)+'F',0,'#a95436')
@@ -375,13 +375,15 @@ export function makeInterior(spec){
  function radar(c,yaw){
    c.save();c.fillStyle='#133b3f';c.fillRect(0,0,376,376)
    const zoom=258/(2*W+4)
-   c.translate(188,188);c.scale(zoom,zoom);c.translate(2-W,dorm?3:5)
+   c.translate(188,188);c.scale(zoom,zoom);c.translate(2-W,dorm?4.35:5)
    const r=(x,z,w,d,col)=>{c.fillStyle=col;c.fillRect(x,z,w,d)}
    r(-4,0,W*2+4,3.36,'#e4d9bf')
    r(-4,-end,4,end,'#edbd61')
    for(let i=0;i<9;i++)r(-4,-.45-i*.45,4,.07,'#955840')
    if(a.f)for(let i=0;i<2;i++){
     r(i*W+.09,-D,W-.18,D-.2,'#88bfb6')
+    if(dorm)for(const k of both)for(let j=0;j<3;j++)
+     r(i*W+W/2+k*(W/2-.65)-.52,-3.53-j*2.72,1.04,2.12,'#fff2ce')
     r(i*W+door-.72,-.33,1.44,.52,'#e4d9bf')
    }
    c.translate(a.x,a.z);c.rotate(yaw);c.scale(1/zoom,1/zoom)

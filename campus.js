@@ -1,4 +1,4 @@
-import {courtyard,frontage8,volleyballCourt} from './grounds.js'
+import {courtyard,frontage8,volleyballCourt} from './grounds.js?v=16'
 import {residencePlaque} from './shangya.js'
 import {buildLecturePair} from './lecture.js'
 import {buildFleet,stations} from './ebike.js'
@@ -9,7 +9,7 @@ import {random,tex,canopy,glassTex,pavement,star,font,serif,crest,skyWorld} from
 const P=Math.PI,V=T.Vector3,R=random(401),rr=(a,b)=>a+(b-a)*R(),pick=a=>a[Math.floor(R()*a.length)]
 const unit=new T.BoxGeometry(1,1,1), panel=new T.PlaneGeometry(1,1), ball=new T.SphereGeometry(1,10,7),lump=new T.IcosahedronGeometry(1,0)
 export const obstacles=[],layout=[],trees=[],actors=[],lights=[]
-import {buildings,parking,beds,secondaryGates,roadLines,fence,fieldDoors,waterAt,lake,runCourse} from './plan.js'
+import {dorms,buildings,parking,beds,secondaryGates,roadLines,fence,fieldDoors,waterAt,lake,runCourse} from './plan.js?v=16'
 export const limit={l:-301,r:94,t:-242,b:45}
 export function blocked(x,z,r=.36){
  if(x<limit.l+r||x>limit.r-r||z<limit.t+r||z>limit.b-r)return true
@@ -345,7 +345,7 @@ export function createWorld(scene,render,low){
      }
 
  }
- // Only the two tall residences have open badminton courtyards.
+ // The two tall residences face the open courts.
  function residence(num,x,z,w,d,F){
   const b=8.2,h=F*3.14,g=w/2-b
   const B=(u,y,v,a,s,c,color,m='basic')=>box(x+u,y,z+v,a,s,c,color,m)
@@ -477,7 +477,7 @@ export function createWorld(scene,render,low){
       B(j*5.24,h/2,v,.73,h,4.15,0xf2dbbb,'stone');wall(j*5.24,v,.74,4.15)
       B(0,3.98,v+2.16*j,9.62,1.41,.23,jade)
       label(0,4.14,v+2.29*j,8.87,.79,'学生公寓 '+num+' 栋',j>0?0:P)
-      label(0,3.61,v+2.3*j,7.5,.29,'天井羽毛球场',j>0?0:P)
+      label(0,3.61,v+2.3*j,7.5,.29,'学生公寓 · 六人间',j>0?0:P)
     }
     B(0,3.22,v,3.4,.087,.48,0xffffff,'lamp')
     for(let j of [-1,1]){
@@ -487,30 +487,6 @@ export function createWorld(scene,render,low){
      label(3.71*j,.554,v-side*.085,2.35,.267,'广东工商职业技术大学',side===1?P:0)
     }
   }
-  {
-    path(x,z,10.4,18.7,'tile',.06,0xe6dfd5)
-    map(x,z,10.4,18.7,'badminton')
-    ground(x,z,6.1,13.4,'tile',0xe1dcd5,.071)
-    for(const k of [-1,1]){
-      for(let a of [3.05,2.59])ground(x+a*k,z,.055,13.4,'basic',0xfffff4,.081)
-      for(let a of [1.98,5.94,6.7])ground(x,z+a*k,6.15,.054,'basic',0xfffff4,.082)
-      ground(x,z+k*4.34,.053,4.72,'basic',0xfffff4,.084)
-      pole(x+3.08*k,.85,z,.047,1.57,0xfcce36)
-      rod([x+3.08*k,1,z],[x+3.58*k,.221,z],.024,0xecaa28)
-      box(x+3.26*k,.164,z,.6,.18,.35,0x234e59)
-      hit(x+3.26*k,z,.6,.36)
-    }
-    for(let i=0;i<15;i++)box(x,.865+i*.051,z,6.16,.008,.009,0x27303b)
-    for(let i=-56;i<=56;i++)box(x+.055*i,1.225,z,.008,.726,.008,0x27303b)
-    box(x,1.62,z,6.23,.056,.048,0xfaf9eb);hit(x,z,6.21,.09)
-    for(let k of [0,1]){
-      const xx=x-4.03+.37*k,zz=z+5.34+.28*k
-      rod([xx,.11,zz],[xx,.11,zz+.49],.016,0xf5df9a)
-      rod([xx,.11,zz+.29],[xx,.11,zz+.5],.026,0x112531)
-      add(new T.TorusGeometry(.13,.012,5,22),xx,.11,zz-.15,1,1.23,1,k?0xe7b548:0xc63f2e,'basic',0,-P/2)
-      for(let j=-3;j<=3;j++)rod([xx+.025*j,.12,zz-.27],[xx+.025*j,.12,zz-.04],.0035,milk,4)
-    }
-   }
    finish()
  }
  // Academic buildings. The classroom on the entrance side is open at ground level.
@@ -577,8 +553,7 @@ export function createWorld(scene,render,low){
    else if(!['market','courtyard','diningWing'].includes(b[6]))block(...b)
    finish()
  }
- residence(8,-271,-122,33,40,14)
- residence(9,-270,-68,34,41,14)
+ for(const n of [8,9])residence(n,...dorms[n-1],14)
  // Upper-floor links; the cross street below stays open.
  for(const [z,len] of [[-47.5,1.15],[-85,10.15],[-120.5,1.15]]){
    for(let f=1;f<=3;f++){
@@ -745,21 +720,7 @@ export function createWorld(scene,render,low){
  text(-221,2.94,17.75,11,1.24,'大旺校区　田径场','#fff7dc','#155d69')
  box(-221,2.94,17.52,11.38,1.42,.41,0x246167)
  for(let k of [-1,1])pole(-221+k*4.1,1.32,17.42,.083,2.64,iron)
- const playArea=(x,z,w,d,col,along=false)=>{
-  path(x,z,w,d,'basic',.039,col)
-  const b=0xfaf8dd
-  for(let k of [-1,1]){
-    ground(x,z+k*(d/2-.95),w-1.8,.09,'basic',b,.05)
-    ground(x+k*(w/2-.95),z,.09,d-1.8,'basic',b,.05)
-    let X=along?x+k*(w/2-.85):x,Z=along?z:z+k*(d/2-.85)
-    pole(X,.875,Z,.054,1.75,blue);hit(X,Z,.13,.13)
-  }
-  for(let y=1;y<1.68;y+=.064)box(x,y,z,along?w-1.69:.017,.023,along?.017:d-1.69,0x354b53)
-  box(x,1.69,z,along?w-1.64:.07,.084,along?.07:d-1.64,milk)
-  hit(x,z,along?w-1.64:.07,along?.07:d-1.64)
- }
- playArea(-168,-206,16,24,0x5ba9a0,true)
- const volley=volleyballCourt({scene,box,ground,hit,pole,path,text})
+ const volley=volleyballCourt({scene,box,ground,hit,pole,path})
  courtyard({box,hit,rod,pole,ground,map,text,dot})
  for(const [id,Z] of [[6,-193],[7,-162]]){
   box(-241.64,1.49,Z,.26,2.98,2.2,0x76513e)

@@ -1,47 +1,33 @@
 import * as T from './three.js'
 import {tex} from './materials.js'
+import {badminton,volleyball} from './plan.js?v=16'
 const P=Math.PI,both=[-1,1],ivory=0xf7f2e8,gold=0xf9c438,navy=0x154989
-// Open court on the axis between the two residences, with two clear side paths.
+// The open apron leaves an unobstructed route between both doorways.
 export function courtyard({box,hit,rod,pole,ground,map,text,dot}){
- const x=-270.5,z=-95
- ground(x,z,30,13,'tile',0xe4ded5,.067);map(x,z,16.2,7.7,'badminton')
- for(let i=-8;i<=8;i++)ground(x+i*.88,z,.012,8.4,'basic',0xb6b2ac,.072)
- for(let i=-4;i<=4;i++)ground(x,z+i*.88,15,.012,'basic',0xb6b2ac,.073)
- for(const s of both){
-  for(const f of [3.05,2.59])ground(x,z+f*s,13.48,.055,'basic',0xffffff,.084)
-  for(const f of [1.98,5.94,6.7])ground(x+f*s,z,.061,6.18,'basic',0xffffff,.084)
-  ground(x+4.34*s,z,4.71,.057,'basic',0xffffff,.083)
-  const Z=z+s*3.11
-  pole(x,.88,Z,.038,1.595,gold)
-  box(x,.173,Z+s*.34,.51,.21,.65,navy)
-  box(x,.311,Z+s*.51,.42,.138,.35,navy)
-  rod([x,1.04,Z],[x,.33,Z+s*.58],.023,gold)
-  for(const k of both)dot(x+k*.215,.16,Z+s*.69,.067,.097,.095,0x343337)
-  hit(x,Z+s*.34,.52,.756)
-  const X=x+s*9.14
-  for(let j=-2;j<=2;j++){
-   box(X,1.764,z+2.84*j,.565,3.53,.6,ivory)
-   box(X,.261,z+2.84*j,.593,.482,.637,0x73615b)
-   hit(X,z+2.84*j,.61,.67)
+ ground(-270.5,-95,34.8,22,'tile',0xddd8ce,.067)
+ map(-270.5,-95,34.8,22,'tile')
+ for(const {x,z,block,no} of badminton){
+  const accent=block===8?0x21685f:0x205878
+  map(x,z,13.4,6.1,'badminton')
+  ground(x,z,13.48,6.18,'tile',0xb7bdb8,.076)
+  for(const s of both){
+   for(const f of [3.05,2.59])ground(x,z+f*s,13.48,.055,'basic',0xffffff,.084)
+   for(const f of [1.98,5.94,6.7])ground(x+f*s,z,.061,6.18,'basic',0xffffff,.084)
+   ground(x+4.34*s,z,4.71,.057,'basic',0xffffff,.083)
+   const Z=z+s*3.11
+   pole(x,.88,Z,.038,1.595,gold)
+   box(x,.173,Z+s*.34,.51,.21,.65,navy)
+   box(x,.311,Z+s*.51,.42,.138,.35,accent)
+   rod([x,1.04,Z],[x,.33,Z+s*.58],.023,gold)
+   for(const k of both)dot(x+k*.215,.16,Z+s*.69,.067,.097,.095,0x343337)
+   hit(x,Z+s*.34,.52,.756)
+   // Number plates fixed to the existing net weights.
+   for(const k of both)text(x+k*.214,.305,Z+s*.51,.34,.124,block+'-'+no,'#fff9d9',block===8?'#21685f':'#205878',k*P/2)
   }
-  ground(X+s*2.35,z,5.13,12.66,'tile',0xc78a5a,.082)
-  box(X+s*2.32,3.55,z,5.63,.278,13.53,0xe5dac7)
-  for(let j of both){
-   const Z=z+j*3.14
-   box(X+s*.38,.495,Z,.1,.814,4.46,navy);hit(X+s*.38,Z,.1,4.46)
-   text(X+s*.32,.52,Z,3.47,.324,'广东工商职业技术大学','#fff5ca','',-s*P/2)
-   rod([X+s*.33,3.16,z-6.63],[X+s*.33,3.16,z+6.63],.062,0xc1392c)
-   box(X+s*2.34,3.32,Z,1.83,.098,.316,ivory,'lamp')
-  }
-  box(X+s*1.58,1.024,z-4.41,.96,1.93,1.12,0xb33528)
-  hit(X+s*1.58,z-4.41,.96,1.12)
-  box(X+s*1.08,1.234,z-4.41,.043,1.38,.944,0x87c4d6,'glass')
-  for(let j=0;j<4;j++)for(let i=0;i<5;i++)box(X+s*1.05,.735+j*.3,z-4.76+i*.177,.06,.221,.132,[0x378fab,ivory,gold,0xed5654,0x3e9d74][i])
-  text(X-s*.315,2.538,z,2.65,.423,'8 · 9 栋羽毛球场','#fef6db','#1b6964',-s*P/2)
+  for(let j=-49;j<=49;j++)box(x,1.258,z+j*.063,.011,.723,.008,0x5c5253)
+  for(let j=0;j<13;j++)box(x,.906+j*.059,z,.01,.009,6.22,0x524848)
+  box(x,1.647,z,.042,.058,6.29,ivory);hit(x,z,.077,6.33)
  }
- for(let j=-49;j<=49;j++)box(x,1.258,z+j*.063,.011,.723,.008,0x5c5253)
- for(let j=0;j<13;j++)box(x,.906+j*.059,z,.01,.009,6.22,0x524848)
- box(x,1.647,z,.042,.058,6.29,ivory);hit(x,z,.077,6.33)
 }
 // Broad asphalt bend, chevron island, no-parking hatching and raised rain gardens.
 export function frontage8({box,ground,rod,pole,tree,hedge,hit,text,path}){
@@ -77,23 +63,23 @@ export function frontage8({box,ground,rod,pole,tree,hedge,hit,text,path}){
   for(let s of both)stripe(-245.87+s*.34,z-.92,.134,1.158,white,-s*.665)
  }
 }
-export function volleyballCourt({scene,box,ground,hit,pole,path,text}){
- const x=-165,z=-186
- path(x,z,17.4,11.75,'basic',.05,0x408b8b)
- ground(x,z,15,8.4,'basic',0xd98057,.063)
- for(let s of both){
-  for(let d of [2.5,7.5])ground(x+s*d,z,.085,8.46,'basic',ivory,.074)
-  ground(x,z+s*4.2,15,.088,'basic',ivory,.074)
-  pole(x,1.34,z+s*4.52,.083,2.62,navy)
-  pole(x,.831,z+s*4.52,.152,1.54,0x2376a3)
-  box(x,2.67,z+s*4.2,.032,.96,.039,0xcd3627)
-  for(let j=0;j<4;j++)box(x,2.357+j*.223,z+s*4.2,.035,.109,.045,ivory)
+export function volleyballCourt({scene,box,ground,hit,pole,path}){
+ const {x,z,w,d}=volleyball
+ path(x,z,w,d,'basic',.05,0x408b8b)
+ ground(x,z,8.4,15,'basic',0xd98057,.063)
+ for(const s of both){
+  for(const a of [2.5,7.5])ground(x,z+s*a,8.46,.085,'basic',ivory,.074)
+  ground(x+s*4.2,z,.088,15,'basic',ivory,.074)
+  pole(x+s*4.52,1.34,z,.083,2.62,navy)
+  pole(x+s*4.52,.831,z,.152,1.54,0x2376a3)
+  box(x+s*4.2,2.67,z,.039,.96,.032,0xcd3627)
+  for(let j=0;j<4;j++)box(x+s*4.2,2.357+j*.223,z,.045,.109,.035,ivory)
  }
- ground(x,z,.075,8.36,'basic',ivory,.078)
- for(let j=0;j<=10;j++)box(x,1.521+j*.084,z,.014,.014,9.03,0x254153)
- for(let j=-44;j<=44;j++)box(x,1.941,z+j*.101,.012,.844,.013,0x254153)
- box(x,2.39,z,.065,.092,9.06,ivory)
- hit(x,z,.15,9.18)
+ ground(x,z,8.36,.075,'basic',ivory,.078)
+ for(let j=0;j<=10;j++)box(x,1.521+j*.084,z,9.03,.014,.014,0x254153)
+ for(let j=-44;j<=44;j++)box(x+j*.101,1.941,z,.013,.844,.012,0x254153)
+ box(x,2.39,z,9.06,.092,.065,ivory)
+ hit(x,z,9.34,.31)
  const ball=new T.Mesh(new T.SphereGeometry(.173,32,22),new T.MeshLambertMaterial({map:tex(512,256,(c,w,h)=>{
   c.fillStyle='#ffdd46';c.fillRect(0,0,w,h)
   for(let i=-1;i<7;i++){
@@ -112,9 +98,12 @@ export function volleyballCourt({scene,box,ground,hit,pole,path,text}){
   const hand=new T.Mesh(new T.SphereGeometry(.085,12,10),arm.material)
   hand.position.set(-.299,.094,.052*s);pads.add(hand)
  }
- scene.add(ball,ring,shadow,pads)
+ // Drill coordinates: u towards the player, v towards the player's left.
+ const rig=new T.Group()
+ rig.position.set(x,0,z);rig.rotation.y=-P/2
+ rig.add(ball,ring,shadow,pads);scene.add(rig)
  ring.rotation.x=shadow.rotation.x=-P/2
- function place(u,h,v){ball.position.set(x+u,h,z+v);shadow.position.set(x+u,.086,z+v);shadow.material.opacity=.5/(1+h*.33)}
+ function place(u,h,v){ball.position.set(u,h,v);shadow.position.set(u,.086,v);shadow.material.opacity=.5/(1+h*.33)}
  function reset(){place(5,.25,1.2);ring.visible=pads.visible=false}
  reset()
  return {ball,pads,ring,place,reset}
