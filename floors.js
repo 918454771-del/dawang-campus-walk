@@ -111,7 +111,6 @@ export function makeInterior(spec){
  function light(x,z,y=H-.24){
   b(x,y,z,1.37,.072,.29,iron)
   for(const k of both)b(x,y-.051,z+k*.071,1.28,.048,.05,0xf7ffff,0,0,lit)
-  b(x,.006,z,1.24,.004,.132,0xf4e7d2)
  }
  function plant(x,z){
   b(x,.24,z,.45,.47,.45,0xc3794e)
@@ -307,6 +306,7 @@ export function makeInterior(spec){
  const stair=finish(),lower=stair.clone()
  lower.position.y=-H;scene.add(stair,lower)
  begin()
+ b(-2,-.09,-end/2,4,.18,end,0xdacdbd)
  b(-1,1.23,-.082,2,2.46,.15,0xebdfc9)
  sign(-1,1.53,.006,1.37,.47,'1F  大堂')
  b(W,H/2,0,2*W,H,.166,0xe7dfcd)
@@ -374,8 +374,8 @@ export function makeInterior(spec){
  }
  function radar(c,yaw){
    c.save();c.fillStyle='#133b3f';c.fillRect(0,0,376,376)
-   const zoom=300/(2*W+4)
-   c.translate(188,188);c.scale(zoom,zoom);c.translate(2-W,4)
+   const zoom=258/(2*W+4)
+   c.translate(188,188);c.scale(zoom,zoom);c.translate(2-W,dorm?3:5)
    const r=(x,z,w,d,col)=>{c.fillStyle=col;c.fillRect(x,z,w,d)}
    r(-4,0,W*2+4,3.36,'#e4d9bf')
    r(-4,-end,4,end,'#edbd61')

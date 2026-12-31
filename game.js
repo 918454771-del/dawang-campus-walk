@@ -1,4 +1,4 @@
-import {makeInterior,building} from './floors.js'
+import {makeInterior,building} from './floors.js?v=15.1'
 import {drill} from './volley.js'
 import {libraryViews,insideLibrary,readingDesk} from './reading.js'
 import {views,upper,roomBlocked} from './lecture.js'
